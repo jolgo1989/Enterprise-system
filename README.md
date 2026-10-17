@@ -15,6 +15,6 @@ Educational web application that shows how three enterprise systems work togethe
 ## Project status
 
 - [x] Stage 2: environment and folder structure
-- [ ] Stage 3: login and registration interface
+- [x] Stage 3: login and registration interface
 - [ ] Stage 4: FastAPI project
 - [ ] Stage 5: Supabase connection

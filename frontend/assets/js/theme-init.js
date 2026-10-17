@@ -1,26 +1,22 @@
-<script src="/assets/js/theme-init.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/motion@12.43.0/dist/motion.js"></script>
-<link rel="stylesheet" href="/assets/css/base.css" />
+"use strict";
 
-(function () {
-  var root = document.documentElement;
-  var theme = null;
+(() => {
+  const root = document.documentElement;
 
+  let theme = null;
   try {
     theme = localStorage.getItem("theme");
-  } catch (error) {
-    theme = null;
+  } catch {
+    // Storage can be blocked (private mode); fall back to the system preference.
   }
 
   if (theme !== "light" && theme !== "dark") {
-    var prefersDark =
-      window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+    const prefersDark = window.matchMedia?.("(prefers-color-scheme: dark)").matches ?? false;
     theme = prefersDark ? "dark" : "light";
   }
 
   root.setAttribute("data-theme", theme);
 
-  var reducedMotion =
-    window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const reducedMotion = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false;
   root.setAttribute("data-motion", reducedMotion ? "off" : "on");
 })();

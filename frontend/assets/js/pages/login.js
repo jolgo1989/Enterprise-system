@@ -16,19 +16,22 @@ const emailInput = document.getElementById("email");
 const passwordInput = document.getElementById("password");
 const submitButton = document.getElementById("submit-button");
 
+function checkEmail() {
+  return setFieldError(emailInput, validateEmail(emailInput.value));
+}
+
+function checkPassword() {
+  return setFieldError(passwordInput, validateLoginPassword(passwordInput.value));
+}
+
 function validateForm() {
-  const emailOk = setFieldError(emailInput, validateEmail(emailInput.value));
-  const passwordOk = setFieldError(passwordInput, validateLoginPassword(passwordInput.value));
+  const emailOk = checkEmail();
+  const passwordOk = checkPassword();
   return emailOk && passwordOk;
 }
 
-emailInput.addEventListener("blur", () => {
-  setFieldError(emailInput, validateEmail(emailInput.value));
-});
-
-passwordInput.addEventListener("blur", () => {
-  setFieldError(passwordInput, validateLoginPassword(passwordInput.value));
-});
+emailInput.addEventListener("blur", checkEmail);
+passwordInput.addEventListener("blur", checkPassword);
 
 form.addEventListener("submit", async (event) => {
   event.preventDefault();
@@ -52,7 +55,7 @@ form.addEventListener("submit", async (event) => {
         "Formulario válido. La conexión con el servidor se implementa en las etapas 5 y 6."
       );
     }
-  } catch (error) {
+  } catch {
     showMessage("error", "No se pudo iniciar sesión. Inténtalo de nuevo.");
   } finally {
     setLoading(submitButton, false);

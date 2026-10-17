@@ -1,8 +1,6 @@
 const SIMULATED_DELAY_MS = 600;
 
-function wait(milliseconds) {
-  return new Promise((resolve) => setTimeout(resolve, milliseconds));
-}
+const wait = (milliseconds) => new Promise((resolve) => setTimeout(resolve, milliseconds));
 
 // Stage 3 placeholder: no real authentication happens here yet.
 // In stages 5 and 6 this function will call Supabase Auth.

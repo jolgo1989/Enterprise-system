@@ -1,10 +1,10 @@
 import { animateIn, shake, startSpinner } from "./motion.js";
 
-let spinnerControls = null;
+const spinnerByButton = new WeakMap();
 
 export function setFieldError(input, message) {
   const errorElement = document.getElementById(`${input.id}-error`);
-  const previous = errorElement ? errorElement.textContent : "";
+  const previous = errorElement?.textContent ?? "";
 
   if (errorElement) {
     errorElement.textContent = message;
@@ -45,12 +45,10 @@ export function setLoading(button, isLoading, loadingText = "Procesando...") {
     label.textContent = loadingText;
 
     button.append(spinner, label);
-    spinnerControls = startSpinner(spinner);
+    spinnerByButton.set(button, startSpinner(spinner));
   } else {
-    if (spinnerControls) {
-      spinnerControls.stop();
-      spinnerControls = null;
-    }
+    spinnerByButton.get(button)?.stop();
+    spinnerByButton.delete(button);
     if (button.dataset.originalText) {
       button.textContent = button.dataset.originalText;
     }
@@ -61,17 +59,18 @@ export function setLoading(button, isLoading, loadingText = "Procesando...") {
 }
 
 export function focusFirstInvalidField(form) {
-  const invalidInputs = Array.from(form.querySelectorAll(".is-invalid"));
+  const invalidInputs = [...form.querySelectorAll(".is-invalid")];
   if (invalidInputs.length === 0) return;
 
-  shake(invalidInputs.map((input) => input.closest(".password-wrapper") || input));
+  shake(invalidInputs.map((input) => input.closest(".password-wrapper") ?? input));
   invalidInputs[0].focus();
 }
 
 export function initPasswordToggles() {
   document.querySelectorAll(".toggle-password").forEach((button) => {
     button.addEventListener("click", () => {
-      const input = document.getElementById(button.dataset.target);
+      const { target } = button.dataset;
+      const input = document.getElementById(target);
       const shouldShow = input.type === "password";
       input.type = shouldShow ? "text" : "password";
       button.textContent = shouldShow ? "Ocultar" : "Mostrar";

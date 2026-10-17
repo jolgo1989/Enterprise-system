@@ -4,7 +4,7 @@ const STORAGE_KEY = "theme";
 let isSwitching = false;
 
 function getCurrentTheme() {
-  return document.documentElement.getAttribute("data-theme") === "dark" ? "dark" : "light";
+  return document.documentElement.dataset.theme === "dark" ? "dark" : "light";
 }
 
 function updateButton(theme) {
@@ -16,10 +16,10 @@ function updateButton(theme) {
 }
 
 function applyTheme(theme) {
-  document.documentElement.setAttribute("data-theme", theme);
+  document.documentElement.dataset.theme = theme;
   try {
     localStorage.setItem(STORAGE_KEY, theme);
-  } catch (error) {
+  } catch {
     // Storage can be blocked (private mode); the theme still changes for this visit.
   }
   updateButton(theme);
@@ -36,8 +36,8 @@ export function initThemeToggle() {
     isSwitching = true;
 
     const nextTheme = getCurrentTheme() === "dark" ? "light" : "dark";
-    const rect = button.getBoundingClientRect();
-    const origin = { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 };
+    const { left, top, width, height } = button.getBoundingClientRect();
+    const origin = { x: left + width / 2, y: top + height / 2 };
 
     spinElement(button);
     try {

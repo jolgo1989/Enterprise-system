@@ -1,53 +1,87 @@
+/* ---------- Design tokens ---------- */
+
 :root {
-  color-scheme: light;
-  --color-bg: #f4f6f8;
-  --color-surface: #ffffff;
-  --color-text: #1b2430;
-  --color-text-muted: #5b6776;
-  --color-border: #c9d1da;
-  --color-primary: #0f766e;
-  --color-primary-hover: #0b5f58;
-  --color-primary-contrast: #ffffff;
-  --color-focus: rgba(15, 118, 110, 0.25);
-  --color-error: #b42318;
-  --color-error-bg: #fef3f2;
-  --color-success: #067647;
-  --color-success-bg: #ecfdf3;
-  --color-info: #175cd3;
-  --color-info-bg: #eff6ff;
+  color-scheme: light dark;
+
+  /* Easing curves for CSS transitions; motion.js defines its own. */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+
+  /* Brand teal: one value per theme; every variant is derived from it. */
+  --primary-light: oklch(51.09% 0.0861 186.39); /* #0f766e */
+  --primary-dark: oklch(78.45% 0.1325 181.91); /* #2dd4bf */
+
+  --color-bg: light-dark(oklch(97.22% 0.0034 247.86), oklch(20.12% 0.0218 251.84)); /* #f4f6f8 / #0f1720 */
+  --color-surface: light-dark(oklch(100% 0 none), oklch(24.35% 0.0255 251.27)); /* #ffffff / #17212c */
+  --color-text: light-dark(oklch(25.74% 0.0262 255.76), oklch(94.4% 0.0097 252.81)); /* #1b2430 / #e8edf3 */
+  --color-text-muted: light-dark(oklch(50.91% 0.0281 254.09), oklch(72.26% 0.0251 250.16)); /* #5b6776 / #9aa7b5 */
+  --color-border: light-dark(oklch(85.72% 0.0152 251.18), oklch(35.41% 0.0321 250.49)); /* #c9d1da / #2f3d4c */
+  --color-primary: light-dark(var(--primary-light), var(--primary-dark));
+  --color-primary-hover: light-dark(
+    color-mix(in oklch, var(--primary-light), black 13%),
+    oklch(from var(--primary-dark) calc(l + 0.07) calc(c * 0.94) h)
+  );
+  --color-primary-active: light-dark(
+    color-mix(in oklch, var(--primary-light), black 28%),
+    oklch(from var(--primary-dark) calc(l + 0.13) calc(c * 0.9) h)
+  );
+  --color-primary-contrast: light-dark(oklch(100% 0 none), oklch(22.24% 0.0324 184.77)); /* #ffffff / #06201d */
+  --color-focus: light-dark(
+    color-mix(in oklch, var(--primary-light) 25%, transparent),
+    color-mix(in oklch, var(--primary-dark) 30%, transparent)
+  );
+  --color-error: light-dark(oklch(50.03% 0.1821 29.51), oklch(80.14% 0.1094 24.57)); /* #b42318 / #fda29b */
+  --color-error-bg: light-dark(oklch(97.25% 0.0119 23.7), oklch(25.24% 0.0595 26.82)); /* #fef3f2 / #3a1512 */
+  --color-success: light-dark(oklch(49.87% 0.1168 157.07), oklch(82.74% 0.1293 158.51)); /* #067647 / #75e0a7 */
+  --color-success-bg: light-dark(oklch(97.88% 0.0221 160.24), oklch(27.1% 0.0492 161.71)); /* #ecfdf3 / #0b2e1f */
+  --color-info: light-dark(oklch(50.93% 0.1955 260.89), oklch(81.25% 0.1032 242.26)); /* #175cd3 / #84caff */
+  --color-info-bg: light-dark(oklch(97.05% 0.0142 254.6), oklch(26.03% 0.06 251.94)); /* #eff6ff / #0b2540 */
+  --shadow-color: light-dark(oklch(20.99% 0.0341 263.44 / 0.08), oklch(0% 0 none / 0.4));
+  --shadow: 0 8px 30px var(--shadow-color);
   --radius: 10px;
-  --shadow: 0 8px 30px rgba(16, 24, 40, 0.08);
   --font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+
+  /* Document defaults. */
+  text-wrap: pretty;
+  overflow-wrap: break-word;
+  font-synthesis: none;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  -webkit-text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent;
 }
 
-:root[data-theme="dark"] {
-  color-scheme: dark;
-  --color-bg: #0f1720;
-  --color-surface: #17212c;
-  --color-text: #e8edf3;
-  --color-text-muted: #9aa7b5;
-  --color-border: #2f3d4c;
-  --color-primary: #2dd4bf;
-  --color-primary-hover: #5eead4;
-  --color-primary-contrast: #06201d;
-  --color-focus: rgba(45, 212, 191, 0.3);
-  --color-error: #fda29b;
-  --color-error-bg: #3a1512;
-  --color-success: #75e0a7;
-  --color-success-bg: #0b2e1f;
-  --color-info: #84caff;
-  --color-info-bg: #0b2540;
-  --shadow: 0 8px 30px rgba(0, 0, 0, 0.4);
+/* The theme toggle only flips color-scheme; the tokens recompute on their own. */
+[data-theme="light"] {
+  color-scheme: light;
 }
+
+[data-theme="dark"] {
+  color-scheme: dark;
+}
+
+/* ---------- Reset ---------- */
 
 *,
 *::before,
 *::after {
   box-sizing: border-box;
+  min-width: 0;
+}
+
+html {
+  overscroll-behavior-y: none;
+}
+
+@media (any-pointer: coarse) {
+  html {
+    overscroll-behavior-y: auto;
+  }
 }
 
 body {
   margin: 0;
+  min-block-size: 100svh;
   font-family: var(--font-family);
   font-size: 1rem;
   line-height: 1.5;
@@ -55,13 +89,58 @@ body {
   background: var(--color-bg);
 }
 
+h1,
+h2,
+h3,
+h4 {
+  text-wrap: balance;
+}
+
+img,
+svg,
+video {
+  display: block;
+  max-inline-size: 100%;
+  block-size: auto;
+}
+
+input,
+textarea,
+select {
+  font-size: max(16px, 1rem);
+}
+
+button,
+a,
+[role="button"] {
+  touch-action: manipulation;
+}
+
+button,
+[role="button"] {
+  user-select: none;
+  -webkit-user-select: none;
+}
+
 a {
   color: var(--color-primary);
   font-weight: 600;
 }
 
-a:hover {
-  text-decoration: underline;
+@media (hover: hover) and (pointer: fine) {
+  a:hover {
+    text-decoration: underline;
+  }
+}
+
+a:active {
+  opacity: 0.7;
+}
+
+/* One focus ring for every interactive element; never remove it. */
+:focus-visible {
+  outline: max(2px, 0.08em) solid currentColor;
+  outline-offset: 0.25em;
 }
 
 /* ---------- Smooth color transitions (movement is handled by Motion) ---------- */
@@ -72,86 +151,91 @@ a:hover {
 .theme-toggle,
 a {
   transition:
-    background-color 0.2s ease,
-    border-color 0.2s ease,
-    color 0.2s ease,
-    box-shadow 0.2s ease,
-    opacity 0.2s ease;
+    background-color 0.2s var(--ease-out),
+    border-color 0.2s var(--ease-out),
+    color 0.2s var(--ease-out),
+    box-shadow 0.2s var(--ease-out),
+    opacity 0.2s var(--ease-out);
 }
 
 /* ---------- Fields ---------- */
 
-.field {
-  margin-bottom: 0.8rem;
-}
-
 .field label {
   display: block;
-  margin-bottom: 0.3rem;
+  margin-block-end: 0.3rem;
   font-size: 0.9rem;
   font-weight: 600;
 }
 
 .field input {
-  width: 100%;
-  padding: 0.6rem 0.8rem;
+  inline-size: 100%;
+  padding-block: 0.6rem;
+  padding-inline: 0.8rem;
   font: inherit;
+  font-size: max(16px, 1rem);
   color: var(--color-text);
   background: var(--color-surface);
   border: 1px solid var(--color-border);
   border-radius: var(--radius);
 }
 
-.field input:hover {
-  border-color: var(--color-text-muted);
+@media (hover: hover) and (pointer: fine) {
+  .field input:hover {
+    border-color: var(--color-text-muted);
+  }
 }
 
 .field input:focus-visible {
-  outline: none;
+  outline: 2px solid transparent;
+  outline-offset: 2px;
   border-color: var(--color-primary);
   box-shadow: 0 0 0 3px var(--color-focus);
 }
 
-.field input.is-invalid {
+.field input:is(.is-invalid, :user-invalid) {
   border-color: var(--color-error);
 }
 
-.toggle-password:focus-visible,
+/* On a filled button currentColor can fail contrast: use its background. */
 .theme-toggle:focus-visible,
 .btn:focus-visible {
-  outline: 3px solid var(--color-primary);
-  outline-offset: 2px;
+  outline-color: var(--color-primary);
 }
 
 .field-hint {
-  margin: 0.3rem 0 0;
+  margin-block-start: 0.3rem;
   font-size: 0.78rem;
   color: var(--color-text-muted);
 }
 
 .field-error {
-  min-height: 1.1rem;
-  margin: 0.2rem 0 0;
+  min-block-size: 1.1rem;
+  margin-block-start: 0.2rem;
   font-size: 0.8rem;
   color: var(--color-error);
 }
 
+/* ---------- Password field ---------- */
+
 .password-wrapper {
-  position: relative;
+  display: grid;
+}
+
+.password-wrapper > * {
+  grid-area: 1 / 1;
 }
 
 .password-wrapper input {
-  padding-right: 5rem;
+  padding-inline-end: 5rem;
 }
 
 .toggle-password {
-  position: absolute;
-  top: 0;
-  right: 0.5rem;
-  bottom: 0;
-  height: 2rem;
-  margin: auto 0;
-  padding: 0 0.6rem;
+  position: relative;
+  place-self: center end;
+  margin-inline-end: 0.5rem;
+  block-size: 2rem;
+  padding-block: 0;
+  padding-inline: 0.6rem;
   font: inherit;
   font-size: 0.8rem;
   font-weight: 600;
@@ -162,14 +246,27 @@ a {
   cursor: pointer;
 }
 
+.toggle-password:active {
+  background: color-mix(in oklch, var(--color-primary) 15%, transparent);
+}
+
+/* Hit area of at least 44px without changing the visual size. */
+.toggle-password::after,
+.theme-toggle::after {
+  content: "";
+  position: absolute;
+  inset: min(0px, (100% - 44px) / 2);
+}
+
 /* ---------- Buttons ---------- */
 
 .btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 100%;
-  padding: 0.75rem 1rem;
+  inline-size: 100%;
+  padding-block: 0.75rem;
+  padding-inline: 1rem;
   font: inherit;
   font-weight: 700;
   border: none;
@@ -182,8 +279,14 @@ a {
   background: var(--color-primary);
 }
 
-.btn-primary:hover:not(:disabled) {
-  background: var(--color-primary-hover);
+@media (hover: hover) and (pointer: fine) {
+  .btn-primary:hover:not(:disabled) {
+    background: var(--color-primary-hover);
+  }
+}
+
+.btn-primary:active:not(:disabled) {
+  background: var(--color-primary-active);
 }
 
 .btn:disabled {
@@ -194,19 +297,20 @@ a {
 .spinner {
   display: inline-block;
   flex: none;
-  width: 1rem;
-  height: 1rem;
-  margin-right: 0.6rem;
+  inline-size: 1rem;
+  block-size: 1rem;
+  margin-inline-end: 0.6rem;
   border: 2px solid currentColor;
-  border-right-color: transparent;
+  border-inline-end-color: transparent;
   border-radius: 50%;
 }
 
 /* ---------- Messages ---------- */
 
 .message {
-  margin-bottom: 1rem;
-  padding: 0.7rem 1rem;
+  margin-block-end: 1rem;
+  padding-block: 0.7rem;
+  padding-inline: 1rem;
   font-size: 0.9rem;
   border-radius: var(--radius);
   border: 1px solid transparent;
@@ -238,13 +342,13 @@ a {
 
 .theme-toggle {
   position: fixed;
-  top: 0.75rem;
-  right: 0.75rem;
+  inset-block-start: 0.75rem;
+  inset-inline-end: 0.75rem;
   z-index: 10;
   display: grid;
   place-items: center;
-  width: 2.5rem;
-  height: 2.5rem;
+  inline-size: 2.5rem;
+  block-size: 2.5rem;
   padding: 0;
   color: var(--color-text);
   background: var(--color-surface);
@@ -253,9 +357,15 @@ a {
   cursor: pointer;
 }
 
-.theme-toggle:hover {
-  border-color: var(--color-primary);
-  color: var(--color-primary);
+@media (hover: hover) and (pointer: fine) {
+  .theme-toggle:hover {
+    border-color: var(--color-primary);
+    color: var(--color-primary);
+  }
+}
+
+.theme-toggle:active {
+  background: color-mix(in oklch, var(--color-primary) 12%, var(--color-surface));
 }
 
 .theme-toggle .icon-sun {
@@ -292,10 +402,10 @@ a {
 :root.theme-fade *::before,
 :root.theme-fade *::after {
   transition:
-    background-color 0.4s ease,
-    color 0.4s ease,
-    border-color 0.4s ease,
-    box-shadow 0.4s ease !important;
+    background-color 0.3s var(--ease-out),
+    color 0.3s var(--ease-out),
+    border-color 0.3s var(--ease-out),
+    box-shadow 0.3s var(--ease-out) !important;
 }
 
 /* ---------- Page entrance: hide until Motion reveals ---------- */
@@ -310,17 +420,5 @@ html[data-motion="on"] [data-enter-group] > :not([data-enter-group]) {
 @keyframes motion-reveal-fallback {
   to {
     opacity: 1;
-  }
-}
-
-/* ---------- Reduced motion ---------- */
-
-@media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
-    transition-duration: 0.01ms !important;
-    animation-duration: 0.01ms !important;
-    animation-delay: 0s !important;
   }
 }

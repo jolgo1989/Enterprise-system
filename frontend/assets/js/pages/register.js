@@ -78,7 +78,7 @@ form.addEventListener("submit", async (event) => {
         "Formulario válido. La creación real de la cuenta se implementa en las etapas 5 y 6."
       );
     }
-  } catch (error) {
+  } catch {
     showMessage("error", "No se pudo crear la cuenta. Inténtalo de nuevo.");
   } finally {
     setLoading(submitButton, false);

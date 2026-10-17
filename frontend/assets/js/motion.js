@@ -1,5 +1,5 @@
 const motion = window.Motion;
-const { animate, hover, press, stagger } = motion || {};
+const { animate, hover, press, stagger } = motion ?? {};
 
 const EASE_OUT = [0.22, 1, 0.36, 1];
 const EASE_IN = [0.4, 0, 1, 1];
@@ -14,7 +14,7 @@ export function canAnimate() {
 }
 
 function setMotionState(state) {
-  document.documentElement.setAttribute("data-motion", state);
+  document.documentElement.dataset.motion = state;
 }
 
 /* ---------- Small reusable effects ---------- */
@@ -82,7 +82,7 @@ export async function transitionTheme(update, origin) {
       }
     );
     await transition.finished;
-  } catch (error) {
+  } catch {
     // If the transition is skipped, the theme was already applied by `update`.
   }
 }
@@ -116,10 +116,8 @@ function enableInteractions() {
 /* ---------- Page entrance ---------- */
 
 function collectTargets(group) {
-  return Array.from(group.children)
-    .flatMap((child) =>
-      child.hasAttribute("data-enter-group") ? collectTargets(child) : [child]
-    )
+  return [...group.children]
+    .flatMap((child) => (child.hasAttribute("data-enter-group") ? collectTargets(child) : [child]))
     .filter((element) => !element.hidden);
 }
 
@@ -130,26 +128,22 @@ async function playEntrance() {
   }
 
   try {
-    const animations = [];
+    const entranceAnimations = [...document.querySelectorAll("[data-enter]")].map((element) =>
+      animate(
+        element,
+        { opacity: [0, 1], y: [24, 0], scale: [0.98, 1] },
+        { duration: 0.6, ease: EASE_OUT }
+      )
+    );
 
-    document.querySelectorAll("[data-enter]").forEach((element) => {
-      animations.push(
-        animate(
-          element,
-          { opacity: [0, 1], y: [24, 0], scale: [0.98, 1] },
-          { duration: 0.6, ease: EASE_OUT }
-        )
-      );
-    });
-
-    const topLevelGroups = Array.from(document.querySelectorAll("[data-enter-group]")).filter(
+    const topLevelGroups = [...document.querySelectorAll("[data-enter-group]")].filter(
       (group) => !group.parentElement.closest("[data-enter-group]")
     );
 
-    topLevelGroups.forEach((group) => {
+    const groupAnimations = topLevelGroups.flatMap((group) => {
       const targets = collectTargets(group);
-      if (targets.length === 0) return;
-      animations.push(
+      if (targets.length === 0) return [];
+      return [
         animate(
           targets,
           { opacity: [0, 1], y: [14, 0] },
@@ -158,12 +152,14 @@ async function playEntrance() {
             delay: stagger(0.05, { startDelay: 0.2 }),
             ease: EASE_OUT,
           }
-        )
-      );
+        ),
+      ];
     });
 
-    await Promise.all(animations.map((animation) => animation.finished));
-  } catch (error) {
+    await Promise.all(
+      [...entranceAnimations, ...groupAnimations].map((animation) => animation.finished)
+    );
+  } catch {
     // Never leave the page hidden if an animation fails.
   } finally {
     setMotionState("done");

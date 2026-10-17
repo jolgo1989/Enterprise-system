@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "skills": {
+    "good-css": {
+      "source": "vojtaholik/good-css",
+      "sourceType": "github",
+      "skillPath": "skills/good-css/SKILL.md",
+      "computedHash": "882dc3f6cb2ad58b3569af84a8c67668cda0284b156b27f8a8d989bd98063958"
+    },
+    "modern-javascript-patterns": {
+      "source": "wshobson/agents",
+      "sourceType": "github",
+      "skillPath": "plugins/javascript-typescript/skills/modern-javascript-patterns/SKILL.md",
+      "computedHash": "353c864ce983d7580a71fe80212c7da32d4bce5914874f1b39a76f9e04d37c31"
+    }
+  }
+}

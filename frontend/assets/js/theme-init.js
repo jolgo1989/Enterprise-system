@@ -1,4 +1,9 @@
+<script src="/assets/js/theme-init.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/motion@12.43.0/dist/motion.js"></script>
+<link rel="stylesheet" href="/assets/css/base.css" />
+
 (function () {
+  var root = document.documentElement;
   var theme = null;
 
   try {
@@ -13,6 +18,9 @@
     theme = prefersDark ? "dark" : "light";
   }
 
-  document.documentElement.setAttribute("data-theme", theme);
-})();
+  root.setAttribute("data-theme", theme);
 
+  var reducedMotion =
+    window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  root.setAttribute("data-motion", reducedMotion ? "off" : "on");
+})();

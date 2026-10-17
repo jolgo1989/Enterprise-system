@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Iniciar sesión · Enterprise System</title>
     <script src="/assets/js/theme-init.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/motion@12.43.0/dist/motion.js"></script>
     <link rel="stylesheet" href="/assets/css/base.css" />
     <link rel="stylesheet" href="/assets/css/auth.css" />
   </head>
@@ -26,10 +27,10 @@
     </button>
 
     <main class="auth-layout">
-      <aside class="auth-brand" aria-hidden="true">
+      <aside class="auth-brand" aria-hidden="true" data-enter-group>
         <h1>Enterprise System</h1>
         <p>Una sola plataforma donde los datos de tu negocio trabajan juntos.</p>
-        <ul class="module-list">
+        <ul class="module-list" data-enter-group>
           <li><strong>CRM</strong> Clientes y relaciones comerciales</li>
           <li><strong>ERP</strong> Productos, inventario y ventas</li>
           <li><strong>BI</strong> Indicadores para decidir mejor</li>
@@ -37,14 +38,14 @@
       </aside>
 
       <section class="auth-panel">
-        <div class="auth-card">
+        <div class="auth-card" data-enter data-enter-group>
           <p class="auth-logo">Enterprise System</p>
           <h2>Iniciar sesión</h2>
           <p class="auth-subtitle">Ingresa con tu correo y contraseña.</p>
 
           <div id="form-message" class="message" role="alert" hidden></div>
 
-          <form id="login-form" novalidate>
+          <form id="login-form" novalidate data-enter-group>
             <div class="field">
               <label for="email">Correo electrónico</label>
               <input
@@ -86,7 +87,7 @@
           </form>
 
           <p class="auth-footer">
-            ¿No tienes cuenta? <a href="/pages/register.html">Regístrate</a>
+            ¿No tienes cuenta? <a href="/pages/register.html" data-page-link>Regístrate</a>
           </p>
         </div>
       </section>

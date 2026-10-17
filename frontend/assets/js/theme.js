@@ -1,4 +1,7 @@
+import { transitionTheme, spinElement } from "./motion.js";
+
 const STORAGE_KEY = "theme";
+let isSwitching = false;
 
 function getCurrentTheme() {
   return document.documentElement.getAttribute("data-theme") === "dark" ? "dark" : "light";
@@ -27,8 +30,20 @@ export function initThemeToggle() {
   if (!button) return;
 
   updateButton(getCurrentTheme());
-  button.addEventListener("click", () => {
-    applyTheme(getCurrentTheme() === "dark" ? "light" : "dark");
+
+  button.addEventListener("click", async () => {
+    if (isSwitching) return;
+    isSwitching = true;
+
+    const nextTheme = getCurrentTheme() === "dark" ? "light" : "dark";
+    const rect = button.getBoundingClientRect();
+    const origin = { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 };
+
+    spinElement(button);
+    try {
+      await transitionTheme(() => applyTheme(nextTheme), origin);
+    } finally {
+      isSwitching = false;
+    }
   });
 }
-

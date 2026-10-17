@@ -14,6 +14,7 @@ import {
 } from "../ui.js";
 import { registerUser } from "../services/auth.service.js";
 import { initThemeToggle } from "../theme.js";
+import { initMotion } from "../motion.js";
 
 const form = document.getElementById("register-form");
 const fullNameInput = document.getElementById("full-name");
@@ -86,3 +87,4 @@ form.addEventListener("submit", async (event) => {
 
 initPasswordToggles();
 initThemeToggle();
+initMotion();

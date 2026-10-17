@@ -8,6 +8,7 @@
   --color-primary: #0f766e;
   --color-primary-hover: #0b5f58;
   --color-primary-contrast: #ffffff;
+  --color-focus: rgba(15, 118, 110, 0.25);
   --color-error: #b42318;
   --color-error-bg: #fef3f2;
   --color-success: #067647;
@@ -29,6 +30,7 @@
   --color-primary: #2dd4bf;
   --color-primary-hover: #5eead4;
   --color-primary-contrast: #06201d;
+  --color-focus: rgba(45, 212, 191, 0.3);
   --color-error: #fda29b;
   --color-error-bg: #3a1512;
   --color-success: #75e0a7;
@@ -62,6 +64,23 @@ a:hover {
   text-decoration: underline;
 }
 
+/* ---------- Smooth color transitions (movement is handled by Motion) ---------- */
+
+.field input,
+.btn,
+.toggle-password,
+.theme-toggle,
+a {
+  transition:
+    background-color 0.2s ease,
+    border-color 0.2s ease,
+    color 0.2s ease,
+    box-shadow 0.2s ease,
+    opacity 0.2s ease;
+}
+
+/* ---------- Fields ---------- */
+
 .field {
   margin-bottom: 0.8rem;
 }
@@ -83,16 +102,25 @@ a:hover {
   border-radius: var(--radius);
 }
 
-.field input:focus-visible,
-.toggle-password:focus-visible,
-.theme-toggle:focus-visible,
-.btn:focus-visible {
-  outline: 3px solid var(--color-primary);
-  outline-offset: 1px;
+.field input:hover {
+  border-color: var(--color-text-muted);
+}
+
+.field input:focus-visible {
+  outline: none;
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 3px var(--color-focus);
 }
 
 .field input.is-invalid {
   border-color: var(--color-error);
+}
+
+.toggle-password:focus-visible,
+.theme-toggle:focus-visible,
+.btn:focus-visible {
+  outline: 3px solid var(--color-primary);
+  outline-offset: 2px;
 }
 
 .field-hint {
@@ -118,10 +146,12 @@ a:hover {
 
 .toggle-password {
   position: absolute;
-  top: 50%;
+  top: 0;
   right: 0.5rem;
-  transform: translateY(-50%);
-  padding: 0.3rem 0.6rem;
+  bottom: 0;
+  height: 2rem;
+  margin: auto 0;
+  padding: 0 0.6rem;
   font: inherit;
   font-size: 0.8rem;
   font-weight: 600;
@@ -131,6 +161,8 @@ a:hover {
   border-radius: 6px;
   cursor: pointer;
 }
+
+/* ---------- Buttons ---------- */
 
 .btn {
   display: inline-flex;
@@ -155,9 +187,22 @@ a:hover {
 }
 
 .btn:disabled {
-  opacity: 0.65;
+  opacity: 0.75;
   cursor: not-allowed;
 }
+
+.spinner {
+  display: inline-block;
+  flex: none;
+  width: 1rem;
+  height: 1rem;
+  margin-right: 0.6rem;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+}
+
+/* ---------- Messages ---------- */
 
 .message {
   margin-bottom: 1rem;
@@ -188,6 +233,8 @@ a:hover {
   background: var(--color-info-bg);
   border-color: var(--color-info);
 }
+
+/* ---------- Theme toggle ---------- */
 
 .theme-toggle {
   position: fixed;
@@ -221,4 +268,59 @@ a:hover {
 
 :root[data-theme="dark"] .theme-toggle .icon-moon {
   display: none;
+}
+
+/* ---------- Theme change: circular reveal (View Transitions + Motion) ---------- */
+
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+::view-transition-old(root) {
+  z-index: 1;
+}
+
+::view-transition-new(root) {
+  z-index: 2;
+}
+
+/* Fallback when the reveal is not available: soft color fade. */
+:root.theme-fade,
+:root.theme-fade *,
+:root.theme-fade *::before,
+:root.theme-fade *::after {
+  transition:
+    background-color 0.4s ease,
+    color 0.4s ease,
+    border-color 0.4s ease,
+    box-shadow 0.4s ease !important;
+}
+
+/* ---------- Page entrance: hide until Motion reveals ---------- */
+
+html[data-motion="on"] [data-enter],
+html[data-motion="on"] [data-enter-group] > :not([data-enter-group]) {
+  opacity: 0;
+  /* Safety net: reveal anyway if the animation never runs. */
+  animation: motion-reveal-fallback 0.01s 2.5s forwards;
+}
+
+@keyframes motion-reveal-fallback {
+  to {
+    opacity: 1;
+  }
+}
+
+/* ---------- Reduced motion ---------- */
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    animation-delay: 0s !important;
+  }
 }

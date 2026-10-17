@@ -9,7 +9,7 @@ import {
 } from "../ui.js";
 import { loginUser } from "../services/auth.service.js";
 import { initThemeToggle } from "../theme.js";
-
+import { initMotion } from "../motion.js";
 
 const form = document.getElementById("login-form");
 const emailInput = document.getElementById("email");
@@ -61,3 +61,4 @@ form.addEventListener("submit", async (event) => {
 
 initPasswordToggles();
 initThemeToggle();
+initMotion();

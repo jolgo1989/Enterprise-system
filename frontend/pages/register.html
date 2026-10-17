@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Crear cuenta · Enterprise System</title>
     <script src="/assets/js/theme-init.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/motion@12.43.0/dist/motion.js"></script>    
     <link rel="stylesheet" href="/assets/css/base.css" />
     <link rel="stylesheet" href="/assets/css/auth.css" />
   </head>
@@ -26,10 +27,10 @@
     </button>
 
     <main class="auth-layout">
-      <aside class="auth-brand" aria-hidden="true">
+      <aside class="auth-brand" aria-hidden="true" data-enter-group>
         <h1>Enterprise System</h1>
         <p>Una sola plataforma donde los datos de tu negocio trabajan juntos.</p>
-        <ul class="module-list">
+        <ul class="module-list" data-enter-group>
           <li><strong>CRM</strong> Clientes y relaciones comerciales</li>
           <li><strong>ERP</strong> Productos, inventario y ventas</li>
           <li><strong>BI</strong> Indicadores para decidir mejor</li>
@@ -37,7 +38,7 @@
       </aside>
 
       <section class="auth-panel">
-        <div class="auth-card auth-card--wide">
+        <div class="auth-card auth-card--wide" data-enter data-enter-group>
           <p class="auth-logo">Enterprise System</p>
           <h2>Crear cuenta</h2>
           <p class="auth-subtitle">
@@ -46,8 +47,8 @@
 
           <div id="form-message" class="message" role="alert" hidden></div>
 
-          <form id="register-form" novalidate>
-            <div class="field-grid">
+          <form id="register-form" novalidate data-enter-group>
+            <div class="field-grid" data-enter-group>
               <div class="field field--full">
                 <label for="full-name">Nombre completo</label>
                 <input
@@ -125,7 +126,7 @@
           </form>
 
           <p class="auth-footer">
-            ¿Ya tienes cuenta? <a href="/index.html">Inicia sesión</a>
+            ¿Ya tienes cuenta? <a href="/index.html" data-page-link>Inicia sesión</a>
           </p>
         </div>
       </section>

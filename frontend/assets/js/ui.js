@@ -1,6 +1,18 @@
+import { animateIn, shake, startSpinner } from "./motion.js";
+
+let spinnerControls = null;
+
 export function setFieldError(input, message) {
   const errorElement = document.getElementById(`${input.id}-error`);
-  if (errorElement) errorElement.textContent = message;
+  const previous = errorElement ? errorElement.textContent : "";
+
+  if (errorElement) {
+    errorElement.textContent = message;
+    if (message && message !== previous) {
+      animateIn(errorElement, { y: -4, duration: 0.25 });
+    }
+  }
+
   input.classList.toggle("is-invalid", Boolean(message));
   input.setAttribute("aria-invalid", message ? "true" : "false");
   return !message;
@@ -11,6 +23,7 @@ export function showMessage(type, text) {
   box.textContent = text;
   box.className = `message message-${type}`;
   box.hidden = false;
+  animateIn(box, { y: -8, duration: 0.35 });
 }
 
 export function hideMessage() {
@@ -22,16 +35,37 @@ export function hideMessage() {
 export function setLoading(button, isLoading, loadingText = "Procesando...") {
   if (isLoading) {
     button.dataset.originalText = button.textContent;
-    button.textContent = loadingText;
-  } else if (button.dataset.originalText) {
-    button.textContent = button.dataset.originalText;
+    button.textContent = "";
+
+    const spinner = document.createElement("span");
+    spinner.className = "spinner";
+    spinner.setAttribute("aria-hidden", "true");
+
+    const label = document.createElement("span");
+    label.textContent = loadingText;
+
+    button.append(spinner, label);
+    spinnerControls = startSpinner(spinner);
+  } else {
+    if (spinnerControls) {
+      spinnerControls.stop();
+      spinnerControls = null;
+    }
+    if (button.dataset.originalText) {
+      button.textContent = button.dataset.originalText;
+    }
   }
+
   button.disabled = isLoading;
+  button.setAttribute("aria-busy", String(isLoading));
 }
 
 export function focusFirstInvalidField(form) {
-  const firstInvalid = form.querySelector(".is-invalid");
-  if (firstInvalid) firstInvalid.focus();
+  const invalidInputs = Array.from(form.querySelectorAll(".is-invalid"));
+  if (invalidInputs.length === 0) return;
+
+  shake(invalidInputs.map((input) => input.closest(".password-wrapper") || input));
+  invalidInputs[0].focus();
 }
 
 export function initPasswordToggles() {

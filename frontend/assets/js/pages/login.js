@@ -8,6 +8,8 @@ import {
   initPasswordToggles,
 } from "../ui.js";
 import { loginUser } from "../services/auth.service.js";
+import { initThemeToggle } from "../theme.js";
+
 
 const form = document.getElementById("login-form");
 const emailInput = document.getElementById("email");
@@ -58,3 +60,4 @@ form.addEventListener("submit", async (event) => {
 });
 
 initPasswordToggles();
+initThemeToggle();

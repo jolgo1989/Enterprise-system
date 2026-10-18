@@ -16,5 +16,39 @@ Educational web application that shows how three enterprise systems work togethe
 
 - [x] Stage 2: environment and folder structure
 - [x] Stage 3: login and registration interface
-- [ ] Stage 4: FastAPI project
+- [x] Stage 4: FastAPI project
 - [ ] Stage 5: Supabase connection
+
+## Running the backend
+
+````bash
+cd backend
+cp .env.example .env
+uv sync
+uv run uvicorn app.main:app --reload --port 8000
+```​
+```
+
+Luego, desde `~/projects/enterprise-system`:
+
+```bash
+git add .
+git status
+```
+
+Antes de confirmar, revisa `git status`: deben aparecer `pyproject.toml`, `uv.lock`, `.env.example`, `app/` y `tests/`. **No deben aparecer `.env` ni `.venv`.** Si aparecen, detente y avísame. Luego:
+
+```bash
+git commit -m "feat(backend): add FastAPI project with health endpoint and CORS"
+```
+
+## Criterio de finalización
+
+Puedes pasar a la etapa 5 (conexión con Supabase) cuando:
+
+- `uv run pytest` muestra `3 passed`.
+- `/api/health` y `/docs` responden en el navegador.
+- El `fetch` desde `localhost:5500` funciona y desde un puerto no autorizado es bloqueado.
+- `.env` no aparece en `git status` y los cambios están en un commit.
+
+Cuando lo tengas, escribe "etapa 4 lista", o pega el error si algo falló, y empezamos con Supabase: tabla de perfiles, roles y variables de entorno.

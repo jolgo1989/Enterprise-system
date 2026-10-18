@@ -189,3 +189,27 @@ poetry.toml
 pyrightconfig.json
 
 # End of https://www.toptal.com/developers/gitignore/api/python,git
+
+cat >> .gitignore <<'EOF'
+
+# ---- Project additions ----
+
+# Environment variables: never commit secrets, but keep the example template
+.env.*
+!.env.example
+
+# Node / JavaScript tooling (in case npm tools are added later)
+node_modules/
+npm-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# Editors
+.vscode/
+.idea/
+
+# Operating system files
+.DS_Store
+Thumbs.db
+desktop.ini
+EOF

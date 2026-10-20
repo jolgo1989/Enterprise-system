@@ -1,6 +1,7 @@
 from functools import lru_cache
 from pathlib import Path
 
+from pydantic import SecretStr
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 BACKEND_DIR = Path(__file__).resolve().parents[2]
@@ -10,6 +11,9 @@ class Settings(BaseSettings):
     app_name: str = "Enterprise System API"
     environment: str = "development"
     cors_origins: str = "http://localhost:5500,http://127.0.0.1:5500"
+
+    supabase_url: str = ""
+    supabase_secret_key: SecretStr = SecretStr("")
 
     model_config = SettingsConfigDict(
         env_file=BACKEND_DIR / ".env",

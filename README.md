@@ -17,7 +17,7 @@ Educational web application that shows how three enterprise systems work togethe
 - [x] Stage 2: environment and folder structure
 - [x] Stage 3: login and registration interface
 - [x] Stage 4: FastAPI project
-- [ ] Stage 5: Supabase connection
+- [x] Stage 5: Supabase connection
 
 ## Running the backend
 
@@ -52,3 +52,10 @@ Puedes pasar a la etapa 5 (conexión con Supabase) cuando:
 - `.env` no aparece en `git status` y los cambios están en un commit.
 
 Cuando lo tengas, escribe "etapa 4 lista", o pega el error si algo falló, y empezamos con Supabase: tabla de perfiles, roles y variables de entorno.
+
+## Supabase setup
+
+1. Create a Supabase project.
+2. Run `backend/migrations/001_create_profiles.sql` in the SQL Editor.
+3. Copy `backend/.env.example` to `backend/.env` and set `SUPABASE_URL` and
+   `SUPABASE_SECRET_KEY` (Project Settings > API Keys). Never commit `.env`.

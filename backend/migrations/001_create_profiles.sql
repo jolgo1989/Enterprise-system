@@ -52,7 +52,9 @@ create policy "Users can read their own profile"
   to authenticated
   using ((select auth.uid()) = id);
 
--- Table privileges (checked before RLS).
-revoke all on public.profiles from anon;
+-- Table privileges (checked before RLS). authenticated must stay read-only:
+-- no INSERT/UPDATE/DELETE, so even a future permissive RLS policy cannot
+-- expose role changes.
+revoke all on public.profiles from anon, authenticated;
 grant select on public.profiles to authenticated;
 grant all on public.profiles to service_role;

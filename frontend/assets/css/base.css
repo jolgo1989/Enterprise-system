@@ -368,6 +368,12 @@ a {
   background: color-mix(in oklch, var(--color-primary) 12%, var(--color-surface));
 }
 
+/* Keep the hand cursor over the icon and the enlarged hit area. */
+.theme-toggle svg,
+.theme-toggle::after {
+  cursor: pointer;
+}
+
 .theme-toggle .icon-sun {
   display: none;
 }

@@ -1,11 +1,21 @@
 import logging
 
-from fastapi import HTTPException, status
+from fastapi import Depends, HTTPException, status
+from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from supabase import Client
 
+from app.core.security import (
+    AuthServiceUnavailableError,
+    InvalidTokenError,
+    verify_access_token,
+)
 from app.db.supabase import DatabaseNotConfiguredError, get_supabase_admin_client
+from app.repositories.profiles import get_profile_by_id
+from app.schemas.user import CurrentUser
 
 logger = logging.getLogger(__name__)
+
+bearer_scheme = HTTPBearer(auto_error=False)
 
 
 def get_db_admin() -> Client:
@@ -18,3 +28,54 @@ def get_db_admin() -> Client:
             status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
             detail="Database is not configured",
         ) from error
+
+
+def get_current_user(
+    credentials: HTTPAuthorizationCredentials | None = Depends(bearer_scheme),
+    client: Client = Depends(get_db_admin),
+) -> CurrentUser:
+    """Authenticate the request: verify the Bearer token and load the user's profile.
+
+    The role always comes from the database, never from the token, so a role
+    change made by an admin applies immediately.
+    """
+    if credentials is None:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Not authenticated",
+            headers={"WWW-Authenticate": "Bearer"},
+        )
+
+    try:
+        claims = verify_access_token(credentials.credentials)
+    except InvalidTokenError as error:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Invalid or expired token",
+            headers={"WWW-Authenticate": "Bearer"},
+        ) from error
+    except AuthServiceUnavailableError as error:
+        logger.error("Token verification unavailable: %s", error)
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail="Authentication service unavailable",
+        ) from error
+
+    user_id = claims["sub"]
+
+    try:
+        profile = get_profile_by_id(client, user_id)
+    except Exception as error:
+        logger.error("Could not load profile: %s: %s", type(error).__name__, error)
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail="Database connection failed",
+        ) from error
+
+    if profile is None:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="User profile not found",
+        )
+
+    return CurrentUser(id=user_id, email=claims.get("email"), **profile)

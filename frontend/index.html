@@ -5,8 +5,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="color-scheme" content="light dark" />
     <title>Iniciar sesión · Enterprise System</title>
-    <script src="/assets/js/theme-init.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/motion@12.43.0/dist/motion.js"></script>
+    <script src="/assets/js/theme-init.js?v=3"></script>
+    <script src="https://cdn.jsdelivr.net/npm/motion@12.43.0/dist/motion.js" defer></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.117.2/dist/umd/supabase.js" defer></script>
     <link rel="stylesheet" href="/assets/css/base.css" />
     <link rel="stylesheet" href="/assets/css/auth.css" />
   </head>
@@ -88,12 +89,12 @@
           </form>
 
           <p class="auth-footer">
-            ¿No tienes cuenta? <a href="/pages/register.html" data-page-link>Regístrate</a>
+            ¿No tienes cuenta? <a href="/pages/register.html?v=3" data-page-link>Regístrate</a>
           </p>
         </div>
       </section>
     </main>
 
-    <script type="module" src="/assets/js/pages/login.js"></script>
+    <script type="module" src="/assets/js/pages/login.js?v=3"></script>
   </body>
 </html>

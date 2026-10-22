@@ -108,7 +108,7 @@ function attachGestures(selector, { hoverScale = 1.03, pressScale = 0.97 } = {})
 
 function enableInteractions() {
   if (!canAnimate()) return;
-  attachGestures(".btn-primary", { hoverScale: 1.02, pressScale: 0.97 });
+  attachGestures(".btn-primary, .btn-secondary", { hoverScale: 1.02, pressScale: 0.97 });
   attachGestures(".toggle-password", { hoverScale: 1.06, pressScale: 0.94 });
   attachGestures(".theme-toggle", { hoverScale: 1.1, pressScale: 0.92 });
 }

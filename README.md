@@ -59,3 +59,13 @@ Cuando lo tengas, escribe "etapa 4 lista", o pega el error si algo falló, y emp
 2. Run `backend/migrations/001_create_profiles.sql` in the SQL Editor.
 3. Copy `backend/.env.example` to `backend/.env` and set `SUPABASE_URL` and
    `SUPABASE_SECRET_KEY` (Project Settings > API Keys). Never commit `.env`.
+
+- [x] Stage 6: registration, login, logout and backend token validation
+
+## API endpoints
+
+| Method | Path | Auth | Description |
+|---|---|---|---|
+| GET | /api/health | No | Server status |
+| GET | /api/health/database | No | Database connectivity |
+| GET | /api/me | Bearer token | Current user and role |

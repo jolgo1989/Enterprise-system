@@ -12,9 +12,11 @@ import {
   focusFirstInvalidField,
   initPasswordToggles,
 } from "../ui.js";
-import { registerUser } from "../services/auth.service.js";
+import { registerUser, getCurrentSession } from "../services/auth.service.js";
 import { initThemeToggle } from "../theme.js";
 import { initMotion } from "../motion.js";
+
+const DASHBOARD_URL = "/pages/dashboard.html?v=3";
 
 const form = document.getElementById("register-form");
 const fullNameInput = document.getElementById("full-name");
@@ -65,26 +67,38 @@ form.addEventListener("submit", async (event) => {
   }
 
   setLoading(submitButton, true, "Creando cuenta...");
-  try {
-    const result = await registerUser({
-      fullName: fullNameInput.value.trim(),
-      email: emailInput.value.trim(),
-      password: passwordInput.value,
-    });
 
-    if (result.status === "not_connected") {
-      showMessage(
-        "info",
-        "Formulario válido. La creación real de la cuenta se implementa en las etapas 5 y 6."
-      );
-    }
-  } catch {
-    showMessage("error", "No se pudo crear la cuenta. Inténtalo de nuevo.");
-  } finally {
+  const result = await registerUser({
+    fullName: fullNameInput.value.trim(),
+    email: emailInput.value.trim(),
+    password: passwordInput.value,
+  });
+
+  if (!result.ok) {
     setLoading(submitButton, false);
+    showMessage("error", result.message);
+    return;
   }
+
+  if (result.needsEmailConfirmation) {
+    setLoading(submitButton, false);
+    form.reset();
+    showMessage(
+      "success",
+      "Cuenta creada. Revisa tu correo para confirmarla antes de iniciar sesión."
+    );
+    return;
+  }
+
+  window.location.assign(DASHBOARD_URL);
 });
+
+async function redirectIfSignedIn() {
+  const session = await getCurrentSession();
+  if (session) window.location.replace(DASHBOARD_URL);
+}
 
 initPasswordToggles();
 initThemeToggle();
 initMotion();
+redirectIfSignedIn();

@@ -69,3 +69,18 @@ Cuando lo tengas, escribe "etapa 4 lista", o pega el error si algo falló, y emp
 | GET | /api/health | No | Server status |
 | GET | /api/health/database | No | Database connectivity |
 | GET | /api/me | Bearer token | Current user and role |
+
+
+- [x] Stage 7 (part 1): roles per module and protected endpoints
+
+## Roles and modules
+
+| Role | CRM | ERP | BI | Admin |
+|---|:-:|:-:|:-:|:-:|
+| pending | | | | |
+| seller | x | x | | |
+| warehouse | | x | | |
+| manager | x | x | x | |
+| admin | x | x | x | x |
+
+Authorization is enforced in the backend (`require_module`); the interface only reflects it.

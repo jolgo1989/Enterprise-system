@@ -75,3 +75,68 @@
   color: var(--color-primary);
   border-color: var(--color-primary);
 }
+
+.module-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 1rem;
+  margin-top: 1.5rem;
+}
+
+.module-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.35rem;
+  padding: 1.1rem 1.2rem;
+  font: inherit;
+  text-align: left;
+  color: var(--color-text);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: 14px;
+  cursor: pointer;
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease,
+    background-color 0.2s ease,
+    color 0.2s ease;
+}
+
+.module-card:hover:not(:disabled) {
+  border-color: var(--color-primary);
+  box-shadow: var(--shadow);
+}
+
+.module-card:focus-visible {
+  outline: 3px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+.module-card:disabled {
+  color: var(--color-text-muted);
+  background: transparent;
+  border-style: dashed;
+  cursor: not-allowed;
+}
+
+.module-card-title {
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+
+.module-card-description {
+  font-size: 0.9rem;
+  color: var(--color-text-muted);
+}
+
+.module-card-state {
+  margin-top: 0.4rem;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--color-primary);
+}
+
+.module-card:disabled .module-card-state {
+  color: var(--color-text-muted);
+}

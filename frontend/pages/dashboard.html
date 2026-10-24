@@ -4,9 +4,9 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Panel · Enterprise System</title>
-    <script src="/assets/js/theme-init.js?v=3"></script>
-    <script src="https://cdn.jsdelivr.net/npm/motion@12.43.0/dist/motion.js" defer></script>
-    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.117.2/dist/umd/supabase.js" defer></script>
+    <script src="/assets/js/theme-init.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/motion@12.43.0/dist/motion.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.117.2/dist/umd/supabase.js"></script>
     <link rel="stylesheet" href="/assets/css/base.css" />
     <link rel="stylesheet" href="/assets/css/dashboard.css" />
   </head>
@@ -41,12 +41,15 @@
           Tu rol: <span id="role-badge" class="role-badge">…</span>
         </p>
         <div id="form-message" class="message" role="status" hidden></div>
-        <p class="dashboard-note">
-          Los módulos CRM, ERP y BI aparecerán aquí según tu rol.
-        </p>
+        <section
+          id="modules"
+          class="module-grid"
+          aria-label="Módulos disponibles"
+          data-enter-group
+        ></section>
       </main>
     </div>
 
-    <script type="module" src="/assets/js/pages/dashboard.js?v=3"></script>
+    <script type="module" src="/assets/js/pages/dashboard.js"></script>
   </body>
 </html>

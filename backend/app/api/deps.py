@@ -1,4 +1,5 @@
 import logging
+from collections.abc import Callable
 
 from fastapi import Depends, HTTPException, status
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
@@ -11,7 +12,8 @@ from app.core.security import (
 )
 from app.db.supabase import DatabaseNotConfiguredError, get_supabase_admin_client
 from app.repositories.profiles import get_profile_by_id
-from app.schemas.user import CurrentUser
+from app.schemas.user import CurrentUser, Module
+from app.services.authorization import get_modules_for_role
 
 logger = logging.getLogger(__name__)
 
@@ -78,4 +80,24 @@ def get_current_user(
             detail="User profile not found",
         )
 
-    return CurrentUser(id=user_id, email=claims.get("email"), **profile)
+    return CurrentUser(
+        id=user_id,
+        email=claims.get("email"),
+        full_name=profile["full_name"],
+        role=profile["role"],
+        modules=get_modules_for_role(profile["role"]),
+    )
+
+
+def require_module(module: Module) -> Callable[..., CurrentUser]:
+    """Build a dependency that only lets users through if their role includes `module`."""
+
+    def dependency(current_user: CurrentUser = Depends(get_current_user)) -> CurrentUser:
+        if module not in current_user.modules:
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail="You do not have access to this module",
+            )
+        return current_user
+
+    return dependency

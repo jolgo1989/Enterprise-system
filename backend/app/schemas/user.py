@@ -3,6 +3,7 @@ from typing import Literal
 from pydantic import BaseModel
 
 Role = Literal["pending", "seller", "warehouse", "manager", "admin"]
+Module = Literal["crm", "erp", "bi", "admin"]
 
 
 class CurrentUser(BaseModel):
@@ -10,3 +11,4 @@ class CurrentUser(BaseModel):
     email: str | None = None
     full_name: str
     role: Role
+    modules: list[Module]

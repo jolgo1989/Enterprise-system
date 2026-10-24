@@ -94,3 +94,13 @@ export async function getCurrentSession() {
     return null;
   }
 }
+
+// Runs `callback` when the user signs out, including from another browser tab.
+// The callback must not call other Supabase methods (they could deadlock).
+export function onSignedOut(callback) {
+  if (!supabase) return;
+
+  supabase.auth.onAuthStateChange((event) => {
+    if (event === "SIGNED_OUT") callback();
+  });
+}

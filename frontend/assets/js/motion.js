@@ -111,6 +111,7 @@ function enableInteractions() {
   attachGestures(".btn-primary, .btn-secondary", { hoverScale: 1.02, pressScale: 0.97 });
   attachGestures(".toggle-password", { hoverScale: 1.06, pressScale: 0.94 });
   attachGestures(".theme-toggle", { hoverScale: 1.1, pressScale: 0.92 });
+  attachGestures(".module-card:not(:disabled)", { hoverScale: 1.02, pressScale: 0.98 });
 }
 
 /* ---------- Page entrance ---------- */

@@ -1,10 +1,12 @@
-import { getCurrentSession, logoutUser } from "../services/auth.service.js";
+import { getCurrentSession, logoutUser, onSignedOut } from "../services/auth.service.js";
 import { getMyProfile } from "../services/profile.service.js";
-import { showMessage, setLoading } from "../ui.js";
+import { openModule } from "../services/modules.service.js";
+import { renderModuleCards } from "../components/module-cards.js";
+import { showMessage, hideMessage, setLoading } from "../ui.js";
 import { initThemeToggle } from "../theme.js";
 import { initMotion } from "../motion.js";
 
-const LOGIN_URL = "/index.html?v=3";
+const LOGIN_URL = "/index.html";
 
 const ROLE_LABELS = {
   pending: "Pendiente de asignación",
@@ -17,7 +19,41 @@ const ROLE_LABELS = {
 const dashboard = document.getElementById("dashboard");
 const greeting = document.getElementById("greeting");
 const roleBadge = document.getElementById("role-badge");
+const modulesContainer = document.getElementById("modules");
 const logoutButton = document.getElementById("logout-button");
+
+async function endSessionAndLeave() {
+  await logoutUser();
+  window.location.replace(LOGIN_URL);
+}
+
+async function handleOpenModule(module) {
+  hideMessage();
+
+  // Ask for the session again so the token is always the freshest one.
+  const session = await getCurrentSession();
+  if (!session) {
+    window.location.replace(LOGIN_URL);
+    return;
+  }
+
+  const result = await openModule(module.key, session.access_token);
+
+  if (result.ok) {
+    showMessage(
+      "success",
+      `Módulo ${module.title} disponible. Su contenido se construye en las siguientes etapas.`
+    );
+  } else if (result.status === 401) {
+    await endSessionAndLeave();
+  } else if (result.status === 403) {
+    showMessage("error", "No tienes acceso a este módulo.");
+  } else if (result.status === 0) {
+    showMessage("error", "No se pudo conectar con el servidor. Comprueba que el backend esté encendido.");
+  } else {
+    showMessage("error", "No se pudo abrir el módulo. Inténtalo de nuevo.");
+  }
+}
 
 async function init() {
   const session = await getCurrentSession();
@@ -29,10 +65,13 @@ async function init() {
   const result = await getMyProfile(session.access_token);
 
   if (result.ok) {
-    greeting.textContent = `Hola, ${result.profile.full_name}`;
-    roleBadge.textContent = ROLE_LABELS[result.profile.role] ?? result.profile.role;
+    const { full_name: fullName, role, modules } = result.profile;
 
-    if (result.profile.role === "pending") {
+    greeting.textContent = `Hola, ${fullName}`;
+    roleBadge.textContent = ROLE_LABELS[role] ?? role;
+    renderModuleCards(modulesContainer, modules, handleOpenModule);
+
+    if (modules.length === 0) {
       showMessage(
         "info",
         "Tu cuenta fue creada correctamente. Un administrador debe asignarte un rol para habilitar los módulos."
@@ -40,13 +79,13 @@ async function init() {
     }
   } else if (result.status === 401) {
     // The backend rejected the token: end the session and ask for a new login.
-    await logoutUser();
-    window.location.replace(LOGIN_URL);
+    await endSessionAndLeave();
     return;
   } else {
     const fallbackName = session.user.user_metadata?.full_name;
     greeting.textContent = fallbackName ? `Hola, ${fallbackName}` : "Hola";
     roleBadge.textContent = "No disponible";
+    renderModuleCards(modulesContainer, [], handleOpenModule);
     showMessage(
       "error",
       result.status === 0
@@ -61,10 +100,11 @@ async function init() {
 
 logoutButton.addEventListener("click", async () => {
   setLoading(logoutButton, true, "Cerrando...");
-  await logoutUser();
-  // Leave the page even if the server call failed; the local session is cleared.
-  window.location.replace(LOGIN_URL);
+  await endSessionAndLeave();
 });
+
+// If the session ends in another tab, leave this one too.
+onSignedOut(() => window.location.replace(LOGIN_URL));
 
 initThemeToggle();
 init();

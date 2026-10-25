@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Administración · Enterprise System</title>
+    <script src="/assets/js/theme-init.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/motion@12.43.0/dist/motion.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.117.2/dist/umd/supabase.js"></script>
+    <link rel="stylesheet" href="/assets/css/base.css" />
+    <link rel="stylesheet" href="/assets/css/dashboard.css" />
+    <link rel="stylesheet" href="/assets/css/admin.css" />
+  </head>
+  <body>
+    <button
+      type="button"
+      id="theme-toggle"
+      class="theme-toggle"
+      aria-label="Cambiar a modo oscuro"
+      title="Cambiar a modo oscuro"
+    >
+      <svg class="icon-moon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z" />
+      </svg>
+      <svg class="icon-sun" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <circle cx="12" cy="12" r="4" />
+        <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41" />
+      </svg>
+    </button>
+
+    <div id="admin-page" class="dashboard" hidden>
+      <header class="dashboard-header">
+        <p class="dashboard-brand">Enterprise System</p>
+        <div class="header-actions">
+          <a class="btn btn-secondary" href="/pages/dashboard.html" data-page-link>
+            ← Panel
+          </a>
+          <button type="button" id="logout-button" class="btn btn-secondary">
+            Cerrar sesión
+          </button>
+        </div>
+      </header>
+
+      <main class="dashboard-main admin-main" data-enter-group>
+        <h1>Administración de usuarios</h1>
+        <p class="admin-intro">
+          Asigna un rol a cada persona para habilitar sus módulos. Los cambios se aplican
+          la próxima vez que esa persona cargue su panel.
+        </p>
+        <div id="form-message" class="message" role="status" hidden></div>
+        <ul id="user-list" class="user-list" aria-label="Usuarios" data-enter-group></ul>
+      </main>
+    </div>
+
+    <script type="module" src="/assets/js/pages/admin.js"></script>
+  </body>
+</html>

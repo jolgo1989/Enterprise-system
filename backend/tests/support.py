@@ -17,29 +17,77 @@ class FakeResponse:
 
 
 class FakeQuery:
+    """Tiny in-memory stand-in for a Supabase query on one table."""
+
     def __init__(self, rows=None, error: Exception | None = None):
         self.rows = rows if rows is not None else []
         self.error = error
+        self.filters: list[tuple[str, object]] = []
+        self.payload: dict | None = None
+        self.max_rows: int | None = None
 
     def select(self, *args, **kwargs):
         return self
 
-    def eq(self, *args, **kwargs):
+    def order(self, *args, **kwargs):
         return self
 
-    def limit(self, *args, **kwargs):
+    def update(self, payload):
+        self.payload = payload
         return self
+
+    def eq(self, column, value):
+        self.filters.append((column, value))
+        return self
+
+    def limit(self, count):
+        self.max_rows = count
+        return self
+
+    def _matching(self):
+        rows = self.rows
+        for column, value in self.filters:
+            # Only filter when the rows carry that column (profile-only fakes have no id).
+            if rows and all(column in row for row in rows):
+                rows = [row for row in rows if row[column] == value]
+        return rows
 
     def execute(self):
         if self.error:
             raise self.error
-        return FakeResponse(self.rows)
+        matching = self._matching()
+        if self.payload is not None:
+            for row in matching:
+                row.update(self.payload)
+        if self.max_rows is not None:
+            matching = matching[: self.max_rows]
+        return FakeResponse(matching)
+
+
+class FakeAuthUser:
+    def __init__(self, id: str, email: str | None):
+        self.id = id
+        self.email = email
+
+
+class FakeAdminApi:
+    def __init__(self, users):
+        self.users = users
+
+    def list_users(self, page=None, per_page=None):
+        return self.users
+
+
+class FakeAuth:
+    def __init__(self, users):
+        self.admin = FakeAdminApi(users)
 
 
 class FakeSupabaseClient:
-    def __init__(self, rows=None, error: Exception | None = None):
+    def __init__(self, rows=None, error: Exception | None = None, auth_users=None):
         self.rows = rows
         self.error = error
+        self.auth = FakeAuth(auth_users or [])
 
     def table(self, name: str):
         return FakeQuery(self.rows, self.error)
@@ -85,3 +133,12 @@ def set_profile(role="pending", full_name="Ana Pérez"):
 
 def set_database(client):
     app.dependency_overrides[get_db_admin] = lambda: client
+
+
+def set_admin_database(profiles, emails=None):
+    """Fake database with several profiles. `emails` maps user id -> email."""
+    emails = emails or {}
+    users = [FakeAuthUser(p["id"], emails.get(p["id"])) for p in profiles]
+    client = FakeSupabaseClient(rows=profiles, auth_users=users)
+    app.dependency_overrides[get_db_admin] = lambda: client
+    return client

@@ -84,3 +84,13 @@ Cuando lo tengas, escribe "etapa 4 lista", o pega el error si algo falló, y emp
 | admin | x | x | x | x |
 
 Authorization is enforced in the backend (`require_module`); the interface only reflects it.
+
+
+- [x] Stage 7 (part 2): admin user management (list users, assign roles)
+
+## Admin API (role `admin` only)
+
+| Method | Path | Description |
+|---|---|---|
+| GET | /api/admin/users | List users with email, name and role |
+| PATCH | /api/admin/users/{id}/role | Change a user's role (not your own) |

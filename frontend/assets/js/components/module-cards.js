@@ -2,6 +2,7 @@ const MODULES = [
   { key: "crm", title: "CRM", description: "Clientes y relaciones comerciales" },
   { key: "erp", title: "ERP", description: "Productos, inventario y ventas" },
   { key: "bi", title: "BI", description: "Indicadores para decidir mejor" },
+  { key: "admin", title: "Administración", description: "Usuarios y roles" },
 ];
 
 function createCard(module, isAllowed, onOpen) {

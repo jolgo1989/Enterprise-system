@@ -2,19 +2,13 @@ import { getCurrentSession, logoutUser, onSignedOut } from "../services/auth.ser
 import { getMyProfile } from "../services/profile.service.js";
 import { openModule } from "../services/modules.service.js";
 import { renderModuleCards } from "../components/module-cards.js";
+import { ROLE_LABELS } from "../roles.js";
 import { showMessage, hideMessage, setLoading } from "../ui.js";
 import { initThemeToggle } from "../theme.js";
 import { initMotion } from "../motion.js";
 
 const LOGIN_URL = "/index.html";
-
-const ROLE_LABELS = {
-  pending: "Pendiente de asignación",
-  seller: "Vendedor",
-  warehouse: "Almacén",
-  manager: "Gerente",
-  admin: "Administrador",
-};
+const ADMIN_URL = "/pages/admin.html";
 
 const dashboard = document.getElementById("dashboard");
 const greeting = document.getElementById("greeting");
@@ -28,6 +22,11 @@ async function endSessionAndLeave() {
 }
 
 async function handleOpenModule(module) {
+  // Administration is a page of its own; the other modules are still placeholders.
+  if (module.key === "admin") {
+    window.location.assign(ADMIN_URL);
+    return;
+  }
   hideMessage();
 
   // Ask for the session again so the token is always the freshest one.

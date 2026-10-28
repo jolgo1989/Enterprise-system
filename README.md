@@ -94,3 +94,34 @@ Authorization is enforced in the backend (`require_module`); the interface only 
 |---|---|---|
 | GET | /api/admin/users | List users with email, name and role |
 | PATCH | /api/admin/users/{id}/role | Change a user's role (not your own) |
+
+- [x] Stage 8: CRM customers (create, list, search, edit, delete)
+
+## CRM API (roles with CRM access: seller, manager, admin)
+
+| Method | Path | Description |
+|---|---|---|
+| GET | /api/crm/customers?search=&limit=&offset= | List customers (paginated) |
+| POST | /api/crm/customers | Create a customer |
+| GET | /api/crm/customers/{id} | Get one customer |
+| PATCH | /api/crm/customers/{id} | Update a customer (partial) |
+| DELETE | /api/crm/customers/{id} | Delete a customer |
+
+Migration 003 must be run in the Supabase SQL Editor. The `customers` table has RLS
+enabled and no access for `anon` or `authenticated`: only the backend can read it.
+
+
+- [x] Stage 8: CRM customers (create, list, search, edit, delete)
+
+## CRM API (roles with CRM access: seller, manager, admin)
+
+| Method | Path | Description |
+|---|---|---|
+| GET | /api/crm/customers?search=&limit=&offset= | List customers (paginated) |
+| POST | /api/crm/customers | Create a customer |
+| GET | /api/crm/customers/{id} | Get one customer |
+| PATCH | /api/crm/customers/{id} | Update a customer (partial) |
+| DELETE | /api/crm/customers/{id} | Delete a customer |
+
+Migration 003 must be run in the Supabase SQL Editor. The `customers` table has RLS
+enabled and no access for `anon` or `authenticated`: only the backend can read it.

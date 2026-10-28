@@ -1,8 +1,11 @@
 """Shared fakes and helpers for the authentication and authorization tests."""
 
 import time
+from datetime import UTC, datetime
+from uuid import uuid4
 
 import jwt
+from postgrest.exceptions import APIError
 
 from app.api.deps import get_db_admin
 from app.main import app
@@ -12,8 +15,9 @@ ISSUER = "https://test-project.supabase.co/auth/v1"
 
 
 class FakeResponse:
-    def __init__(self, data):
+    def __init__(self, data, count=None):
         self.data = data
+        self.count = count
 
 
 class FakeQuery:
@@ -23,10 +27,16 @@ class FakeQuery:
         self.rows = rows if rows is not None else []
         self.error = error
         self.filters: list[tuple[str, object]] = []
+        self.search_terms: list[tuple[list[str], str]] = []
         self.payload: dict | None = None
+        self.new_row: dict | None = None
+        self.deleting = False
         self.max_rows: int | None = None
+        self.range_bounds: tuple[int, int] | None = None
+        self.wants_count = False
 
-    def select(self, *args, **kwargs):
+    def select(self, *args, count=None, **kwargs):
+        self.wants_count = count is not None
         return self
 
     def order(self, *args, **kwargs):
@@ -34,6 +44,14 @@ class FakeQuery:
 
     def update(self, payload):
         self.payload = payload
+        return self
+
+    def insert(self, payload):
+        self.new_row = payload
+        return self
+
+    def delete(self):
+        self.deleting = True
         return self
 
     def eq(self, column, value):
@@ -44,24 +62,78 @@ class FakeQuery:
         self.max_rows = count
         return self
 
+    def range(self, start, end):
+        self.range_bounds = (start, end)
+        return self
+
+    def or_(self, expression):
+        # Understands "col.ilike.%term%,col2.ilike.%term%" (what the repository sends).
+        columns = [part.split(".")[0] for part in expression.split(",")]
+        term = expression.split(",")[0].split(".", 2)[2].strip("%").lower()
+        self.search_terms.append((columns, term))
+        return self
+
     def _matching(self):
         rows = self.rows
         for column, value in self.filters:
             # Only filter when the rows carry that column (profile-only fakes have no id).
             if rows and all(column in row for row in rows):
                 rows = [row for row in rows if row[column] == value]
+        for columns, term in self.search_terms:
+            rows = [
+                row for row in rows
+                if any(term in str(row.get(column) or "").lower() for column in columns)
+            ]
         return rows
+
+    def _check_unique_email(self, email, ignore_rows=()):
+        if not email:
+            return
+        for row in self.rows:
+            if row not in ignore_rows and (row.get("email") or "").lower() == email.lower():
+                raise APIError({"code": "23505", "message": "duplicate key", "details": "", "hint": ""})
 
     def execute(self):
         if self.error:
             raise self.error
+
+        if self.new_row is not None:
+            self._check_unique_email(self.new_row.get("email"))
+            now = datetime.now(UTC).isoformat()
+            row = {
+                "id": str(uuid4()),
+                "email": None,
+                "phone": None,
+                "company": None,
+                "notes": None,
+                "created_at": now,
+                "updated_at": now,
+                **self.new_row,
+            }
+            self.rows.append(row)
+            return FakeResponse([row])
+
         matching = self._matching()
+
+        if self.deleting:
+            for row in matching:
+                self.rows.remove(row)
+            return FakeResponse(matching)
+
         if self.payload is not None:
+            if "email" in self.payload:
+                self._check_unique_email(self.payload["email"], ignore_rows=matching)
             for row in matching:
                 row.update(self.payload)
+            return FakeResponse(matching)
+
+        total = len(matching)
+        if self.range_bounds is not None:
+            start, end = self.range_bounds
+            matching = matching[start : end + 1]
         if self.max_rows is not None:
             matching = matching[: self.max_rows]
-        return FakeResponse(matching)
+        return FakeResponse(matching, count=total if self.wants_count else None)
 
 
 class FakeAuthUser:
@@ -84,13 +156,15 @@ class FakeAuth:
 
 
 class FakeSupabaseClient:
-    def __init__(self, rows=None, error: Exception | None = None, auth_users=None):
+    def __init__(self, rows=None, error: Exception | None = None, auth_users=None, tables=None):
         self.rows = rows
         self.error = error
+        self.tables = tables or {}
         self.auth = FakeAuth(auth_users or [])
 
     def table(self, name: str):
-        return FakeQuery(self.rows, self.error)
+        rows = self.tables.get(name, self.rows)
+        return FakeQuery(rows, self.error)
 
 
 class FakeSigningKey:
@@ -140,5 +214,15 @@ def set_admin_database(profiles, emails=None):
     emails = emails or {}
     users = [FakeAuthUser(p["id"], emails.get(p["id"])) for p in profiles]
     client = FakeSupabaseClient(rows=profiles, auth_users=users)
+    app.dependency_overrides[get_db_admin] = lambda: client
+    return client
+
+
+def set_crm_database(role="seller", customers=None):
+    """Fake database with the current user's profile and a customers table."""
+    profile = {"id": USER_ID, "full_name": "Ana Pérez", "role": role}
+    client = FakeSupabaseClient(
+        tables={"profiles": [profile], "customers": customers if customers is not None else []}
+    )
     app.dependency_overrides[get_db_admin] = lambda: client
     return client

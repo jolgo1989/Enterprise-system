@@ -8,7 +8,12 @@ import { initThemeToggle } from "../theme.js";
 import { initMotion } from "../motion.js";
 
 const LOGIN_URL = "/index.html";
-const ADMIN_URL = "/pages/admin.html";
+
+// Modules that already have their own page. The others still call a status endpoint.
+const MODULE_PAGES = {
+  crm: "/pages/crm.html",
+  admin: "/pages/admin.html",
+};
 
 const dashboard = document.getElementById("dashboard");
 const greeting = document.getElementById("greeting");
@@ -22,11 +27,12 @@ async function endSessionAndLeave() {
 }
 
 async function handleOpenModule(module) {
-  // Administration is a page of its own; the other modules are still placeholders.
-  if (module.key === "admin") {
-    window.location.assign(ADMIN_URL);
+  const modulePage = MODULE_PAGES[module.key];
+  if (modulePage) {
+    window.location.assign(modulePage);
     return;
   }
+
   hideMessage();
 
   // Ask for the session again so the token is always the freshest one.

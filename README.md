@@ -125,3 +125,20 @@ enabled and no access for `anon` or `authenticated`: only the backend can read i
 
 Migration 003 must be run in the Supabase SQL Editor. The `customers` table has RLS
 enabled and no access for `anon` or `authenticated`: only the backend can read it.
+
+- [x] Stage 9 (part 1): ERP products and inventory (stock ledger, write permission)
+
+## ERP API (module `erp`; changes need the `products:write` permission)
+
+| Method | Path | Who |
+|---|---|---|
+| GET | /api/erp/products?search=&include_inactive=&limit=&offset= | seller, warehouse, manager, admin |
+| GET | /api/erp/products/{id} | seller, warehouse, manager, admin |
+| POST | /api/erp/products | warehouse, manager, admin |
+| PATCH | /api/erp/products/{id} | warehouse, manager, admin |
+| POST | /api/erp/products/{id}/stock | warehouse, manager, admin |
+
+Stock only changes through `adjust_product_stock`, a database function that updates the
+stock and records the movement in one transaction. Migration 004 must be run in the
+Supabase SQL Editor. Money is exact (`numeric(12,2)` in Postgres, `Decimal` in Python,
+text in JSON).

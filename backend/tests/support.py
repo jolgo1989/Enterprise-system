@@ -14,6 +14,14 @@ USER_ID = "12e2e3f0-7568-43fd-b3f0-0798dd32a489"
 ISSUER = "https://test-project.supabase.co/auth/v1"
 
 
+# What the real database does for us, simulated per table.
+UNIQUE_FIELDS = {"customers": "email", "products": "sku"}
+TABLE_DEFAULTS = {
+    "customers": {"email": None, "phone": None, "company": None, "notes": None},
+    "products": {"description": None, "stock": 0, "min_stock": 0, "is_active": True},
+}
+
+
 class FakeResponse:
     def __init__(self, data, count=None):
         self.data = data
@@ -23,9 +31,10 @@ class FakeResponse:
 class FakeQuery:
     """Tiny in-memory stand-in for a Supabase query on one table."""
 
-    def __init__(self, rows=None, error: Exception | None = None):
+    def __init__(self, rows=None, error: Exception | None = None, table_name: str = ""):
         self.rows = rows if rows is not None else []
         self.error = error
+        self.table_name = table_name
         self.filters: list[tuple[str, object]] = []
         self.search_terms: list[tuple[list[str], str]] = []
         self.payload: dict | None = None
@@ -86,11 +95,13 @@ class FakeQuery:
             ]
         return rows
 
-    def _check_unique_email(self, email, ignore_rows=()):
-        if not email:
+    def _check_unique(self, value, ignore_rows=()):
+        """Simulates the unique index: customers.email (any case) and products.sku."""
+        field = UNIQUE_FIELDS.get(self.table_name)
+        if not field or not value:
             return
         for row in self.rows:
-            if row not in ignore_rows and (row.get("email") or "").lower() == email.lower():
+            if row not in ignore_rows and str(row.get(field) or "").lower() == str(value).lower():
                 raise APIError({"code": "23505", "message": "duplicate key", "details": "", "hint": ""})
 
     def execute(self):
@@ -98,14 +109,12 @@ class FakeQuery:
             raise self.error
 
         if self.new_row is not None:
-            self._check_unique_email(self.new_row.get("email"))
+            field = UNIQUE_FIELDS.get(self.table_name)
+            self._check_unique(self.new_row.get(field) if field else None)
             now = datetime.now(UTC).isoformat()
             row = {
                 "id": str(uuid4()),
-                "email": None,
-                "phone": None,
-                "company": None,
-                "notes": None,
+                **TABLE_DEFAULTS.get(self.table_name, {}),
                 "created_at": now,
                 "updated_at": now,
                 **self.new_row,
@@ -121,8 +130,9 @@ class FakeQuery:
             return FakeResponse(matching)
 
         if self.payload is not None:
-            if "email" in self.payload:
-                self._check_unique_email(self.payload["email"], ignore_rows=matching)
+            field = UNIQUE_FIELDS.get(self.table_name)
+            if field and field in self.payload:
+                self._check_unique(self.payload[field], ignore_rows=matching)
             for row in matching:
                 row.update(self.payload)
             return FakeResponse(matching)
@@ -164,7 +174,45 @@ class FakeSupabaseClient:
 
     def table(self, name: str):
         rows = self.tables.get(name, self.rows)
-        return FakeQuery(rows, self.error)
+        return FakeQuery(rows, self.error, table_name=name)
+
+    def rpc(self, name: str, params: dict):
+        return FakeRpc(self, name, params)
+
+
+class FakeRpc:
+    """Simulates the adjust_product_stock database function."""
+
+    def __init__(self, client, name, params):
+        self.client = client
+        self.name = name
+        self.params = params
+
+    def execute(self):
+        if self.client.error:
+            raise self.client.error
+        assert self.name == "adjust_product_stock", f"unexpected rpc {self.name}"
+
+        products = self.client.tables["products"]
+        product = next((p for p in products if p["id"] == self.params["p_product_id"]), None)
+        if product is None:
+            raise APIError({"code": "P0002", "message": "product not found", "details": "", "hint": ""})
+
+        new_stock = product["stock"] + self.params["p_delta"]
+        if new_stock < 0:  # the CHECK (stock >= 0) constraint
+            raise APIError({"code": "23514", "message": "check violation", "details": "", "hint": ""})
+
+        product["stock"] = new_stock
+        self.client.tables.setdefault("stock_movements", []).append(
+            {
+                "product_id": product["id"],
+                "delta": self.params["p_delta"],
+                "reason": self.params["p_reason"],
+                "created_by": self.params["p_user_id"],
+            }
+        )
+        # The real function returns a single object, not a list.
+        return FakeResponse(dict(product))
 
 
 class FakeSigningKey:
@@ -223,6 +271,20 @@ def set_crm_database(role="seller", customers=None):
     profile = {"id": USER_ID, "full_name": "Ana Pérez", "role": role}
     client = FakeSupabaseClient(
         tables={"profiles": [profile], "customers": customers if customers is not None else []}
+    )
+    app.dependency_overrides[get_db_admin] = lambda: client
+    return client
+
+
+def set_erp_database(role="warehouse", products=None):
+    """Fake database with the current user's profile, a products table and a ledger."""
+    profile = {"id": USER_ID, "full_name": "Ana Pérez", "role": role}
+    client = FakeSupabaseClient(
+        tables={
+            "profiles": [profile],
+            "products": products if products is not None else [],
+            "stock_movements": [],
+        }
     )
     app.dependency_overrides[get_db_admin] = lambda: client
     return client

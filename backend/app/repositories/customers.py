@@ -1,8 +1,9 @@
-import re
 from typing import Any
 
 from postgrest.exceptions import APIError
 from supabase import Client
+
+from app.repositories.search import clean_search
 
 COLUMNS = "id, full_name, email, phone, company, notes, created_at, updated_at"
 UNIQUE_VIOLATION = "23505"
@@ -10,12 +11,6 @@ UNIQUE_VIOLATION = "23505"
 
 class DuplicateEmailError(Exception):
     """Another customer already uses this email."""
-
-
-def _clean_search(term: str) -> str:
-    # The term ends up inside a PostgREST filter string, where , ( ) . * have meaning.
-    # Keeping only harmless characters means it can never alter the filter itself.
-    return re.sub(r"[^\w@\- ]", "", term, flags=re.UNICODE).strip()
 
 
 def _raise_if_duplicate(error: APIError) -> None:
@@ -29,7 +24,7 @@ def list_customers(
 ) -> tuple[list[dict[str, Any]], int]:
     query = client.table("customers").select(COLUMNS, count="exact")
 
-    term = _clean_search(search) if search else ""
+    term = clean_search(search) if search else ""
     if term:
         pattern = f"%{term}%"
         query = query.or_(

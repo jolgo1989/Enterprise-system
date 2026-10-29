@@ -12,6 +12,7 @@ const LOGIN_URL = "/index.html";
 // Modules that already have their own page. The others still call a status endpoint.
 const MODULE_PAGES = {
   crm: "/pages/crm.html",
+  erp: "/pages/erp.html",
   admin: "/pages/admin.html",
 };
 

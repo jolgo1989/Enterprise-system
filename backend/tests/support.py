@@ -181,39 +181,135 @@ class FakeSupabaseClient:
 
 
 class FakeRpc:
-    """Simulates the adjust_product_stock database function."""
+    """Simulates the database functions: adjust_product_stock, create_order, cancel_order.
+
+    Like the real functions, they check everything first and change nothing if any rule fails.
+    """
 
     def __init__(self, client, name, params):
         self.client = client
         self.name = name
         self.params = params
 
+    @staticmethod
+    def _error(code, message, details=""):
+        return APIError({"code": code, "message": message, "details": details, "hint": ""})
+
     def execute(self):
         if self.client.error:
             raise self.client.error
-        assert self.name == "adjust_product_stock", f"unexpected rpc {self.name}"
+        handler = {
+            "adjust_product_stock": self._adjust_product_stock,
+            "create_order": self._create_order,
+            "cancel_order": self._cancel_order,
+        }[self.name]
+        return handler()
 
+    def _movement(self, product_id, delta, reason, user_id):
+        self.client.tables.setdefault("stock_movements", []).append(
+            {"product_id": product_id, "delta": delta, "reason": reason, "created_by": user_id}
+        )
+
+    def _adjust_product_stock(self):
         products = self.client.tables["products"]
         product = next((p for p in products if p["id"] == self.params["p_product_id"]), None)
         if product is None:
-            raise APIError({"code": "P0002", "message": "product not found", "details": "", "hint": ""})
+            raise self._error("P0002", "product not found")
 
         new_stock = product["stock"] + self.params["p_delta"]
         if new_stock < 0:  # the CHECK (stock >= 0) constraint
-            raise APIError({"code": "23514", "message": "check violation", "details": "", "hint": ""})
+            raise self._error("23514", "check violation")
 
         product["stock"] = new_stock
-        self.client.tables.setdefault("stock_movements", []).append(
-            {
-                "product_id": product["id"],
-                "delta": self.params["p_delta"],
-                "reason": self.params["p_reason"],
-                "created_by": self.params["p_user_id"],
-            }
+        self._movement(
+            product["id"], self.params["p_delta"], self.params["p_reason"], self.params["p_user_id"]
         )
         # The real function returns a single object, not a list.
         return FakeResponse(dict(product))
 
+    def _create_order(self):
+        p = self.params
+        tables = self.client.tables
+        if not p["p_items"]:
+            raise self._error("PS007", "order needs at least one item")
+
+        customer = next((c for c in tables["customers"] if c["id"] == p["p_customer_id"]), None)
+        if customer is None:
+            raise self._error("PS004", "customer not found")
+
+        # First check every item (nothing is changed yet)...
+        staged = []
+        for item in sorted(p["p_items"], key=lambda i: i["product_id"]):
+            if item["quantity"] <= 0:
+                raise self._error("PS007", "invalid quantity")
+            product = next((x for x in tables["products"] if x["id"] == item["product_id"]), None)
+            if product is None:
+                raise self._error("PS001", "product not found", item["product_id"])
+            if not product["is_active"]:
+                raise self._error("PS002", "product is not available", product["sku"])
+            if product["stock"] < item["quantity"]:
+                raise self._error("PS003", "not enough stock", product["sku"])
+            staged.append((product, item["quantity"]))
+
+        # ...then apply everything.
+        order_id = str(uuid4())
+        order_items = []
+        total = 0.0
+        for product, quantity in staged:
+            product["stock"] -= quantity
+            self._movement(product["id"], -quantity, "sale", p["p_user_id"])
+            line_total = round(product["price"] * quantity, 2)
+            total += line_total
+            order_items.append(
+                {
+                    "id": str(uuid4()),
+                    "product_id": product["id"],
+                    "sku": product["sku"],
+                    "product_name": product["name"],
+                    "unit_price": product["price"],
+                    "quantity": quantity,
+                    "line_total": line_total,
+                }
+            )
+
+        now = datetime.now(UTC).isoformat()
+        tables.setdefault("orders", []).append(
+            {
+                "id": order_id,
+                "status": "completed",
+                "total": round(total, 2),
+                "notes": p["p_notes"],
+                "created_at": now,
+                "cancelled_at": None,
+                "created_by": p["p_user_id"],
+                "customer": {
+                    "id": customer["id"],
+                    "full_name": customer["full_name"],
+                    "email": customer.get("email"),
+                },
+                "items": order_items,
+            }
+        )
+        # The real function returns a single uuid, not a list.
+        return FakeResponse(order_id)
+
+    def _cancel_order(self):
+        p = self.params
+        tables = self.client.tables
+        order = next((o for o in tables.get("orders", []) if o["id"] == p["p_order_id"]), None)
+        if order is None:
+            raise self._error("PS005", "order not found")
+        if order["status"] == "cancelled":
+            raise self._error("PS006", "order already cancelled")
+
+        for item in order["items"]:
+            product = next(x for x in tables["products"] if x["id"] == item["product_id"])
+            product["stock"] += item["quantity"]
+            self._movement(product["id"], item["quantity"], "return", p["p_user_id"])
+
+        order["status"] = "cancelled"
+        order["cancelled_at"] = datetime.now(UTC).isoformat()
+        return FakeResponse(p["p_order_id"])
 
 class FakeSigningKey:
     def __init__(self, key):
@@ -283,6 +379,21 @@ def set_erp_database(role="warehouse", products=None):
         tables={
             "profiles": [profile],
             "products": products if products is not None else [],
+            "stock_movements": [],
+        }
+    )
+    app.dependency_overrides[get_db_admin] = lambda: client
+    return client
+
+def set_orders_database(role="seller", customers=None, products=None, orders=None):
+    """Fake database for the orders tests: profile, customers, products, orders and the ledger."""
+    profile = {"id": USER_ID, "full_name": "Ana Pérez", "role": role}
+    client = FakeSupabaseClient(
+        tables={
+            "profiles": [profile],
+            "customers": customers if customers is not None else [],
+            "products": products if products is not None else [],
+            "orders": orders if orders is not None else [],
             "stock_movements": [],
         }
     )

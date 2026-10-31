@@ -7,11 +7,13 @@ from app.repositories.search import clean_search
 
 COLUMNS = "id, full_name, email, phone, company, notes, created_at, updated_at"
 UNIQUE_VIOLATION = "23505"
-
+FOREIGN_KEY_VIOLATION = "23503"
 
 class DuplicateEmailError(Exception):
     """Another customer already uses this email."""
 
+class CustomerInUseError(Exception):
+    """The customer has orders, so deleting it would break the sales history."""
 
 def _raise_if_duplicate(error: APIError) -> None:
     if getattr(error, "code", None) == UNIQUE_VIOLATION:
@@ -57,5 +59,10 @@ def update_customer(client: Client, customer_id: str, data: dict[str, Any]) -> d
 
 
 def delete_customer(client: Client, customer_id: str) -> bool:
-    response = client.table("customers").delete().eq("id", customer_id).execute()
+    try:
+        response = client.table("customers").delete().eq("id", customer_id).execute()
+    except APIError as error:
+        if getattr(error, "code", None) == FOREIGN_KEY_VIOLATION:
+            raise CustomerInUseError from error
+        raise
     return bool(response.data)

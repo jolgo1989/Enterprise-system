@@ -32,7 +32,7 @@ def test_me_returns_profile_for_valid_token(private_key):
         "full_name": "Ana Pérez",
         "role": "pending",
         "modules": [],
-	"permissions": [],
+        "permissions": [],
     }
 
 
@@ -53,12 +53,13 @@ def test_me_lists_the_permissions_of_the_role(private_key):
     assert response.json()["permissions"] == ["products:write"]
 
 
-def test_me_gives_sellers_no_write_permissions(private_key):
+def test_me_lists_seller_permissions(private_key):
     set_profile("seller")
 
     response = client.get("/api/me", headers=auth_header(make_token(private_key)))
 
-    assert response.json()["permissions"] == []
+    assert response.json()["permissions"] == ["orders:create"]
+
 
 def test_me_requires_a_token(private_key):
     response = client.get("/api/me")

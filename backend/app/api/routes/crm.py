@@ -30,6 +30,14 @@ def _run(operation: Callable[[], object]):
             status_code=status.HTTP_409_CONFLICT,
             detail="A customer with this email already exists",
         ) from None
+
+    except repo.CustomerInUseError:
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail="Customer has orders and cannot be deleted",
+        ) from None
+
+
     except Exception as error:
         logger.error("Customer operation failed: %s: %s", type(error).__name__, error)
         raise HTTPException(

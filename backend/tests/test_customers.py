@@ -1,5 +1,6 @@
 import pytest
 from fastapi.testclient import TestClient
+from postgrest.exceptions import APIError
 
 from app.main import app
 from tests.support import USER_ID, auth_header, make_token, set_crm_database
@@ -293,6 +294,30 @@ def test_delete_unknown_customer_returns_404(private_key, db):
 
 
 # ---- failures ----
+def test_customer_with_orders_cannot_be_deleted(private_key, db):
+    original_table = db.table
+
+    def table(name):
+        query = original_table(name)
+        if name == "customers":
+            def delete_blocked_by_orders():
+                raise APIError(
+                    {"code": "23503", "message": "foreign key violation", "details": "", "hint": ""}
+                )
+
+            query.execute = delete_blocked_by_orders
+        return query
+
+    db.table = table
+
+    response = client.delete(f"/api/crm/customers/{CUSTOMER_ID}", headers=headers(private_key))
+
+    assert response.status_code == 409
+    assert response.json()["detail"] == "Customer has orders and cannot be deleted"
+
+
+
+
 
 def test_database_failure_returns_generic_503(private_key, db):
     original_table = db.table

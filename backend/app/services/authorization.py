@@ -9,13 +9,13 @@ ROLE_MODULES: dict[str, tuple[Module, ...]] = {
     "admin": ("crm", "erp", "bi", "admin"),
 }
 
-# Finer actions inside a module. Sellers can see products but not change them.
+# Finer actions inside a module (see the table in the README).
 ROLE_PERMISSIONS: dict[str, tuple[Permission, ...]] = {
     "pending": (),
-    "seller": (),
+    "seller": ("orders:create",),
     "warehouse": ("products:write",),
-    "manager": ("products:write",),
-    "admin": ("products:write",),
+    "manager": ("products:write", "orders:create", "orders:cancel"),
+    "admin": ("products:write", "orders:create", "orders:cancel"),
 }
 
 

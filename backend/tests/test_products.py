@@ -48,7 +48,8 @@ def headers(private_key):
 
 def test_permission_map():
     assert get_permissions_for_role("warehouse") == ["products:write"]
-    assert get_permissions_for_role("seller") == []
+    assert get_permissions_for_role("seller") == ["orders:create"]
+    assert get_permissions_for_role("pending") == []
     assert get_permissions_for_role("something-else") == []
 
 

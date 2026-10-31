@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Pedidos · Enterprise System</title>
+    <script src="/assets/js/theme-init.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/motion@12.43.0/dist/motion.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.117.2/dist/umd/supabase.js"></script>
+    <link rel="stylesheet" href="/assets/css/base.css" />
+    <link rel="stylesheet" href="/assets/css/dashboard.css" />
+    <link rel="stylesheet" href="/assets/css/admin.css" />
+    <link rel="stylesheet" href="/assets/css/crm.css" />
+    <link rel="stylesheet" href="/assets/css/erp.css" />
+    <link rel="stylesheet" href="/assets/css/orders.css" />
+  </head>
+  <body>
+    <button
+      type="button"
+      id="theme-toggle"
+      class="theme-toggle"
+      aria-label="Cambiar a modo oscuro"
+      title="Cambiar a modo oscuro"
+    >
+      <svg class="icon-moon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z" />
+      </svg>
+      <svg class="icon-sun" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <circle cx="12" cy="12" r="4" />
+        <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41" />
+      </svg>
+    </button>
+
+    <div id="orders-page" class="dashboard" hidden>
+      <header class="dashboard-header">
+        <p class="dashboard-brand">Enterprise System</p>
+        <div class="header-actions">
+          <a class="btn btn-secondary" href="/pages/erp.html" data-page-link>Productos</a>
+          <a class="btn btn-secondary" href="/pages/dashboard.html" data-page-link>← Panel</a>
+          <button type="button" id="logout-button" class="btn btn-secondary">
+            Cerrar sesión
+          </button>
+        </div>
+      </header>
+
+      <main class="dashboard-main admin-main" data-enter-group>
+        <h1>Pedidos</h1>
+
+        <div class="crm-toolbar">
+          <select id="status-filter" class="crm-input order-filter" aria-label="Filtrar por estado">
+            <option value="">Todos los estados</option>
+            <option value="completed">Completados</option>
+            <option value="cancelled">Cancelados</option>
+          </select>
+          <button type="button" id="new-order" class="btn crm-new">Nuevo pedido</button>
+        </div>
+
+        <div id="form-message" class="message" role="status" hidden></div>
+
+        <section id="order-form-panel" class="crm-form-panel" hidden>
+          <h2>Nuevo pedido</h2>
+          <form id="order-form" novalidate class="crm-form">
+            <label class="crm-label crm-wide">
+              Cliente
+              <select id="order-customer" class="crm-input" required></select>
+            </label>
+
+            <div class="crm-wide">
+              <p class="order-lines-title">Productos</p>
+              <div id="order-lines" class="order-lines"></div>
+              <button type="button" id="add-line" class="btn btn-secondary order-add-line">
+                + Agregar producto
+              </button>
+            </div>
+
+            <label class="crm-label crm-wide">
+              Notas (opcional)
+              <textarea id="order-notes" class="crm-input" rows="2" maxlength="500"></textarea>
+            </label>
+
+            <p class="order-total-line crm-wide">
+              Total estimado: <strong id="order-total">$ 0</strong>
+              <span class="order-detail">(el servidor calcula el total real con los precios actuales)</span>
+            </p>
+
+            <div class="crm-form-actions crm-wide">
+              <button type="submit" id="order-submit" class="btn">Crear pedido</button>
+              <button type="button" id="order-cancel-form" class="btn btn-secondary">Cancelar</button>
+            </div>
+          </form>
+        </section>
+
+        <section id="order-detail-panel" class="crm-form-panel" hidden>
+          <h2 id="detail-title">Pedido</h2>
+          <div id="detail-meta" class="order-meta"></div>
+          <ul id="detail-items" class="detail-items" aria-label="Productos del pedido"></ul>
+          <p class="order-total-line">Total: <strong id="detail-total"></strong></p>
+          <p id="detail-notes" class="order-detail" hidden></p>
+          <div class="crm-form-actions">
+            <button type="button" id="cancel-order" class="btn btn-secondary customer-delete" hidden>
+              Cancelar pedido
+            </button>
+            <button type="button" id="close-detail" class="btn btn-secondary">Cerrar</button>
+          </div>
+        </section>
+
+        <ul id="order-list" class="customer-list" aria-label="Pedidos"></ul>
+
+        <nav id="pagination" class="crm-pagination" aria-label="Paginación" hidden>
+          <button type="button" id="page-previous" class="btn btn-secondary">Anterior</button>
+          <span id="page-info" aria-live="polite"></span>
+          <button type="button" id="page-next" class="btn btn-secondary">Siguiente</button>
+        </nav>
+      </main>
+    </div>
+
+    <script type="module" src="/assets/js/pages/orders.js"></script>
+  </body>
+</html>

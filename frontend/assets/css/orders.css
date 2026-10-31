@@ -1,0 +1,140 @@
+.order-filter {
+  flex: 0 1 220px;
+  width: auto;
+}
+
+.order-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem 1rem;
+  padding: 0.9rem 1.1rem;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: 14px;
+}
+
+.order-info {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.order-customer {
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.order-detail {
+  font-size: 0.88rem;
+  color: var(--color-text-muted);
+  overflow-wrap: anywhere;
+}
+
+.order-side {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.order-side .btn {
+  width: auto;
+  padding-inline: 1rem;
+}
+
+.status-badge {
+  padding: 0.2rem 0.65rem;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--color-primary);
+  border: 1px solid var(--color-primary);
+  border-radius: 999px;
+}
+
+.status-cancelled {
+  color: var(--color-danger, #c0392b);
+  border-color: var(--color-danger, #c0392b);
+}
+
+.order-lines-title {
+  margin: 0 0 0.5rem;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.order-lines {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.order-line {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 90px auto;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+.order-line .btn,
+.order-add-line {
+  width: auto;
+  padding-inline: 0.9rem;
+}
+
+.order-add-line {
+  margin-top: 0.6rem;
+}
+
+.order-total-line {
+  margin: 0;
+}
+
+.order-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.9rem;
+  margin-bottom: 0.9rem;
+}
+
+.detail-items {
+  display: grid;
+  gap: 0.5rem;
+  margin: 0 0 0.9rem;
+  padding: 0;
+  list-style: none;
+}
+
+.detail-item {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.25rem 1rem;
+  padding: 0.6rem 0.8rem;
+  border: 1px solid var(--color-border);
+  border-radius: 10px;
+}
+
+.detail-item-name {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.detail-item-price {
+  color: var(--color-text-muted);
+}
+
+.crm-form-actions .btn[hidden] {
+  display: none;
+}
+
+@media (max-width: 520px) {
+  .order-line {
+    grid-template-columns: minmax(0, 1fr) 80px;
+  }
+
+  .order-line-remove {
+    grid-column: 1 / -1;
+    justify-self: start;
+  }
+}

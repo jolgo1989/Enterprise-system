@@ -197,6 +197,10 @@ async function handleDelete(customer) {
   }
 
   if (await leaveIfUnauthorized(result)) return;
+  if (result.status === 409) {
+    showMessage("error", "No se puede eliminar: el cliente tiene pedidos registrados.");
+    return;
+  }
   showMessage("error", messageForStatus(result.status));
   if (result.status === 404) await loadCustomers();
 }

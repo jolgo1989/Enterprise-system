@@ -4,7 +4,7 @@ from pydantic import BaseModel
 
 Role = Literal["pending", "seller", "warehouse", "manager", "admin"]
 Module = Literal["crm", "erp", "bi", "admin"]
-Permission = Literal["products:write"]
+Permission = Literal["products:write", "orders:create", "orders:cancel"]
 
 
 class CurrentUser(BaseModel):

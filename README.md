@@ -142,3 +142,29 @@ Stock only changes through `adjust_product_stock`, a database function that upda
 stock and records the movement in one transaction. Migration 004 must be run in the
 Supabase SQL Editor. Money is exact (`numeric(12,2)` in Postgres, `Decimal` in Python,
 text in JSON).
+
+- [x] Stage 9 (part 2): ERP orders with atomic stock decrease and cancellation
+
+## Permissions
+
+| Role | View products and orders | products:write | orders:create | orders:cancel |
+|---|:-:|:-:|:-:|:-:|
+| seller | x | | x | |
+| warehouse | x | x | | |
+| manager | x | x | x | x |
+| admin | x | x | x | x |
+
+## Orders API (module `erp`)
+
+| Method | Path | Permission |
+|---|---|---|
+| GET | /api/erp/orders?status=&limit=&offset= | erp module |
+| GET | /api/erp/orders/{id} | erp module |
+| POST | /api/erp/orders | orders:create |
+| POST | /api/erp/orders/{id}/cancel | orders:cancel |
+
+Orders are created and cancelled by the database functions `create_order` and
+`cancel_order`, each in a single transaction: the stock never changes unless the whole
+order succeeds. Prices are always read from the database and copied into the order items.
+Migration 005 must be run in the Supabase SQL Editor; `backend/sql_tests/orders_rollback_test.sql`
+checks the rules and rolls everything back.

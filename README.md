@@ -168,3 +168,17 @@ Orders are created and cancelled by the database functions `create_order` and
 order succeeds. Prices are always read from the database and copied into the order items.
 Migration 005 must be run in the Supabase SQL Editor; `backend/sql_tests/orders_rollback_test.sql`
 checks the rules and rolls everything back.
+
+
+- [x] Stage 10: BI indicators from real data (sales by day, rankings, low stock)
+
+## BI API (module `bi`, roles manager and admin)
+
+| Method | Path | Notes |
+|---|---|---|
+| GET | /api/bi/overview?days=30 | Read-only; `days` from 1 to 365 (default 30) |
+
+All indicators are calculated by the database function `bi_overview` (migration 006) from
+completed orders, order items, products, customers and stock movements. Days are grouped
+in the store's time zone (`America/Bogota`, set in `app/repositories/bi.py`). Cancelled orders
+are not sales. Inventory value uses the sale price because purchase cost is not stored yet.

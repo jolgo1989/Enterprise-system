@@ -202,8 +202,15 @@ class FakeRpc:
             "adjust_product_stock": self._adjust_product_stock,
             "create_order": self._create_order,
             "cancel_order": self._cancel_order,
+ 	    "bi_overview": self._bi_overview,
         }[self.name]
         return handler()
+
+    def _bi_overview(self):
+        # The real calculation is tested on a real Postgres; here we only record the call
+        # and return the prepared answer.
+        self.client.tables.setdefault("rpc_calls", []).append((self.name, self.params))
+        return FakeResponse(self.client.tables["bi_overview"])
 
     def _movement(self, product_id, delta, reason, user_id):
         self.client.tables.setdefault("stock_movements", []).append(
@@ -396,6 +403,15 @@ def set_orders_database(role="seller", customers=None, products=None, orders=Non
             "orders": orders if orders is not None else [],
             "stock_movements": [],
         }
+    )
+    app.dependency_overrides[get_db_admin] = lambda: client
+    return client
+
+def set_bi_database(role="manager", overview=None):
+    """Fake database for the BI tests: the profile and a prepared bi_overview answer."""
+    profile = {"id": USER_ID, "full_name": "Ana Pérez", "role": role}
+    client = FakeSupabaseClient(
+        tables={"profiles": [profile], "bi_overview": overview, "rpc_calls": []}
     )
     app.dependency_overrides[get_db_admin] = lambda: client
     return client

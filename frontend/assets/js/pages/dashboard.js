@@ -13,6 +13,7 @@ const LOGIN_URL = "/index.html";
 const MODULE_PAGES = {
   crm: "/pages/crm.html",
   erp: "/pages/erp.html",
+  bi: "/pages/bi.html",
   admin: "/pages/admin.html",
 };
 

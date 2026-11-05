@@ -162,10 +162,18 @@ function renderRanking(container, rows, emptyText) {
 
       const head = document.createElement("div");
       head.className = "rank-head";
+            // A row may link somewhere (the customers ranking links to that customer's orders).
+      let name = createText("span", "rank-name", row.name);
+      if (row.href) {
+        name = createText("a", "rank-name rank-link", row.name);
+        name.href = row.href;
+        name.dataset.pageLink = "";
+      }
       head.append(
-        createText("span", "rank-name", row.name),
+        name,
         createText("span", "rank-value", formatMoney(row.revenue))
       );
+
 
       const track = document.createElement("div");
       track.className = "rank-track";
@@ -199,6 +207,7 @@ export function renderTopCustomers(container, customers) {
       name: customer.full_name,
       revenue: customer.revenue,
       detail: `${customer.orders} pedido(s)`,
+      href: `/pages/orders.html?customer=${encodeURIComponent(customer.customer_id)}`,
     })),
     "Aún no hay clientes con compras."
   );

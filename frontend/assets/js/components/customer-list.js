@@ -14,7 +14,7 @@ function createActionButton(label, className, onClick) {
   return button;
 }
 
-function createRow(customer, { onEdit, onDelete }) {
+function createRow(customer, { onEdit, onDelete, onOrders }) {
   const row = document.createElement("li");
   row.className = "customer-row";
 
@@ -28,11 +28,14 @@ function createRow(customer, { onEdit, onDelete }) {
 
   const actions = document.createElement("div");
   actions.className = "customer-actions";
+    // "Pedidos" only exists if the page passes the handler (users with the ERP module).
+  if (onOrders) {
+    actions.append(createActionButton("Pedidos", "customer-orders", () => onOrders(customer)));
+  }
   actions.append(
     createActionButton("Editar", "customer-edit", () => onEdit(customer)),
     createActionButton("Eliminar", "customer-delete", () => onDelete(customer))
   );
-
   row.append(info, actions);
   return row;
 }

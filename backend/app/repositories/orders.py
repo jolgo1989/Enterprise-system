@@ -54,11 +54,13 @@ def _scalar(data: Any) -> str:
 
 
 def list_orders(
-    client: Client, status: str | None, limit: int, offset: int
+    client: Client, status: str | None, customer_id: str | None, limit: int, offset: int
 ) -> tuple[list[dict[str, Any]], int]:
     query = client.table("orders").select(SUMMARY_COLUMNS, count="exact")
     if status:
         query = query.eq("status", status)
+    if customer_id:
+        query = query.eq("customer_id", customer_id)
 
     response = query.order("created_at", desc=True).range(offset, offset + limit - 1).execute()
     rows = [{**row, "customer_name": row["customer"]["full_name"]} for row in response.data]

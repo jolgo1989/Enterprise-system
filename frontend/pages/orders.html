@@ -13,6 +13,7 @@
     <link rel="stylesheet" href="/assets/css/crm.css" />
     <link rel="stylesheet" href="/assets/css/erp.css" />
     <link rel="stylesheet" href="/assets/css/orders.css" />
+    <link rel="stylesheet" href="/assets/css/integration.css" />
   </head>
   <body>
     <button
@@ -35,8 +36,7 @@
       <header class="dashboard-header">
         <p class="dashboard-brand">Enterprise System</p>
         <div class="header-actions">
-          <a class="btn btn-secondary" href="/pages/erp.html" data-page-link>Productos</a>
-          <a class="btn btn-secondary" href="/pages/dashboard.html" data-page-link>← Panel</a>
+        <nav id="app-nav" class="app-nav" aria-label="Principal"></nav>
           <button type="button" id="logout-button" class="btn btn-secondary">
             Cerrar sesión
           </button>
@@ -45,6 +45,11 @@
 
       <main class="dashboard-main admin-main" data-enter-group>
         <h1>Pedidos</h1>
+
+        <div id="customer-filter" class="customer-filter" hidden>
+          <span id="customer-filter-name"></span>
+          <button type="button" id="clear-customer-filter" class="btn btn-secondary">Ver todos</button>
+        </div>
 
         <div class="crm-toolbar">
           <select id="status-filter" class="crm-input order-filter" aria-label="Filtrar por estado">
@@ -114,6 +119,7 @@
       </main>
     </div>
 
+    <script type="module" src="/assets/js/nav.js"></script>
     <script type="module" src="/assets/js/pages/orders.js"></script>
   </body>
 </html>

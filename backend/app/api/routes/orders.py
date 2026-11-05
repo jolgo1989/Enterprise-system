@@ -60,17 +60,17 @@ def _load_detail(client: Client, order_id: str) -> OrderDetail:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Order not found")
     return OrderDetail(**row)
 
-
 @router.get("", response_model=OrderPage)
 def list_orders(
     order_status: Annotated[OrderStatus | None, Query(alias="status")] = None,
+    customer_id: UUID | None = None,
     limit: Annotated[int, Query(ge=1, le=100)] = 20,
     offset: Annotated[int, Query(ge=0)] = 0,
     client: Client = Depends(get_db_admin),
 ) -> OrderPage:
-    rows, total = _run(lambda: repo.list_orders(client, order_status, limit, offset))
+    customer = str(customer_id) if customer_id else None
+    rows, total = _run(lambda: repo.list_orders(client, order_status, customer, limit, offset))
     return OrderPage(items=rows, total=total)
-
 
 @router.get("/{order_id}", response_model=OrderDetail)
 def get_order(order_id: UUID, client: Client = Depends(get_db_admin)) -> OrderDetail:

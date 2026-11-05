@@ -1,0 +1,96 @@
+/* Shared by every page: the navigation bar and the dashboard summary tiles. */
+
+.app-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.app-nav-link {
+  width: auto;
+  padding-inline: 1rem;
+}
+
+/* The current page is marked with a coloured border (not opacity: Motion sets inline opacity). */
+.app-nav-link[aria-current="page"] {
+  color: var(--color-primary);
+  border-color: var(--color-primary);
+  font-weight: 700;
+}
+
+.summary-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 0.9rem;
+  margin-bottom: 1.5rem;
+}
+
+.summary-tile {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  padding: 1rem 1.1rem;
+  color: inherit;
+  text-decoration: none;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: 14px;
+}
+
+.summary-tile:hover,
+.summary-tile:focus-visible {
+  border-color: var(--color-primary);
+}
+
+.summary-label {
+  font-size: 0.85rem;
+  color: var(--color-text-muted);
+}
+
+.summary-value {
+  font-size: 1.5rem;
+  overflow-wrap: anywhere;
+}
+
+.summary-note {
+  font-size: 0.8rem;
+  color: var(--color-text-muted);
+}
+
+.summary-warn {
+  box-shadow: inset 4px 0 0 var(--color-warning, #b7791f);
+}
+
+/* Orders page: "showing the orders of one customer". */
+.customer-filter {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem 1rem;
+  margin-bottom: 1rem;
+  padding: 0.7rem 1rem;
+  border: 1px dashed var(--color-primary);
+  border-radius: 12px;
+}
+
+.customer-filter[hidden] {
+  display: none;
+}
+
+.customer-filter .btn {
+  width: auto;
+  padding-inline: 1rem;
+}
+
+.rank-link {
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-color: var(--color-border);
+  text-underline-offset: 3px;
+}
+
+.rank-link:hover,
+.rank-link:focus-visible {
+  text-decoration-color: var(--color-primary);
+}

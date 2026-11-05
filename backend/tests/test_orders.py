@@ -273,6 +273,35 @@ def test_filter_orders_by_status(private_key, db):
     assert completed["total"] == 0
     assert cancelled["total"] == 1
 
+def test_filter_orders_by_customer(private_key):
+    other = "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb"
+    database = set_orders_database(
+        "seller",
+        customers=[make_customer(), {"id": other, "full_name": "Luis Gómez", "email": None}],
+        products=[make_product(P1, "CAM-1", "Camiseta", 25000.5, 10)],
+    )
+    for customer in (CUSTOMER_ID, CUSTOMER_ID, other):
+        client.post(
+            "/api/erp/orders",
+            json=order_body(customer_id=customer, items=[{"product_id": P1, "quantity": 1}]),
+            headers=headers(private_key),
+        )
+    assert len(database.tables["orders"]) == 3
+
+    mine = client.get("/api/erp/orders", params={"customer_id": CUSTOMER_ID}, headers=headers(private_key)).json()
+    others = client.get("/api/erp/orders", params={"customer_id": other}, headers=headers(private_key)).json()
+    nobody = client.get("/api/erp/orders", params={"customer_id": UNKNOWN}, headers=headers(private_key)).json()
+    everyone = client.get("/api/erp/orders", headers=headers(private_key)).json()
+
+    assert mine["total"] == 2 and {o["customer_name"] for o in mine["items"]} == {"Marta Ruiz"}
+    assert others["total"] == 1 and others["items"][0]["customer_name"] == "Luis Gómez"
+    assert nobody["total"] == 0
+    assert everyone["total"] == 3
+
+
+@pytest.mark.parametrize("params", [{"customer_id": "nope"}, {"customer_id": "123"}])
+def test_list_rejects_an_invalid_customer_id(private_key, db, params):
+    assert client.get("/api/erp/orders", params=params, headers=headers(private_key)).status_code == 422
 
 @pytest.mark.parametrize("params", [{"status": "unknown"}, {"limit": 0}, {"limit": 101}, {"offset": -1}])
 def test_list_rejects_invalid_parameters(private_key, db, params):

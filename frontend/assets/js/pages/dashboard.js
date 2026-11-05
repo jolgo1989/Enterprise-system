@@ -1,7 +1,9 @@
 import { getCurrentSession, logoutUser, onSignedOut } from "../services/auth.service.js";
 import { getMyProfile } from "../services/profile.service.js";
 import { openModule } from "../services/modules.service.js";
+import { getDashboardSummary } from "../services/dashboard.service.js";
 import { renderModuleCards } from "../components/module-cards.js";
+import { renderDashboardSummary } from "../components/dashboard-summary.js";
 import { ROLE_LABELS } from "../roles.js";
 import { showMessage, hideMessage, setLoading } from "../ui.js";
 import { initThemeToggle } from "../theme.js";
@@ -21,6 +23,19 @@ const dashboard = document.getElementById("dashboard");
 const greeting = document.getElementById("greeting");
 const roleBadge = document.getElementById("role-badge");
 const modulesContainer = document.getElementById("modules");
+
+// The summary tiles are created here, right above the module cards.
+const summaryContainer = document.createElement("section");
+summaryContainer.className = "summary-grid";
+summaryContainer.setAttribute("aria-label", "Resumen");
+summaryContainer.hidden = true;
+modulesContainer.before(summaryContainer);
+
+// The numbers are a nice extra: if they fail, the dashboard still works without them.
+async function loadSummary(accessToken) {
+  const result = await getDashboardSummary(accessToken);
+  if (result.ok) renderDashboardSummary(summaryContainer, result.data);
+}
 const logoutButton = document.getElementById("logout-button");
 
 async function endSessionAndLeave() {
@@ -77,6 +92,7 @@ async function init() {
     greeting.textContent = `Hola, ${fullName}`;
     roleBadge.textContent = ROLE_LABELS[role] ?? role;
     renderModuleCards(modulesContainer, modules, handleOpenModule);
+    if (modules.length > 0) loadSummary(session.access_token); // not awaited: tiles appear when ready
 
     if (modules.length === 0) {
       showMessage(

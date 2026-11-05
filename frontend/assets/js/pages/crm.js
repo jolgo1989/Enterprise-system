@@ -32,7 +32,7 @@ const formTitle = document.getElementById("form-title");
 const submitButton = document.getElementById("form-submit");
 const cancelButton = document.getElementById("form-cancel");
 
-const state = { search: "", offset: 0, total: 0, editingId: null };
+const state = { search: "", offset: 0, total: 0, editingId: null, canSeeOrders: false };
 
 async function endSessionAndLeave() {
   await logoutUser();
@@ -91,7 +91,12 @@ async function loadCustomers() {
 
     state.total = total;
     const emptyText = state.search ? "Ningún cliente coincide con la búsqueda." : "Aún no hay clientes. Crea el primero.";
-    renderCustomerList(list, items, emptyText, { onEdit: openForm, onDelete: handleDelete });
+       renderCustomerList(list, items, emptyText, {
+      onEdit: openForm,
+      onDelete: handleDelete,
+      // Only users with the ERP module get the "Pedidos" button (the backend checks it too).
+      onOrders: state.canSeeOrders ? openOrders : undefined,
+    });
     renderPagination(items.length);
     return;
   }
@@ -107,6 +112,13 @@ function renderPagination(shown) {
   previousButton.disabled = state.offset === 0;
   nextButton.disabled = state.offset + PAGE_SIZE >= state.total;
 }
+
+// ---- orders of a customer ----
+
+function openOrders(customer) {
+  window.location.assign(`/pages/orders.html?customer=${encodeURIComponent(customer.id)}`);
+}
+
 
 // ---- form ----
 
@@ -261,6 +273,8 @@ async function init() {
     window.location.replace(DASHBOARD_URL);
     return;
   }
+
+  state.canSeeOrders = me.profile.modules.includes("erp");
 
   await loadCustomers();
   page.hidden = false;

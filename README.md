@@ -182,3 +182,17 @@ All indicators are calculated by the database function `bi_overview` (migration 
 completed orders, order items, products, customers and stock movements. Days are grouped
 in the store's time zone (`America/Bogota`, set in `app/repositories/bi.py`). Cancelled orders
 are not sales. Inventory value uses the sale price because purchase cost is not stored yet.
+
+- [x] Stage 11: Integration (dashboard summary, shared navigation, customer -> orders -> indicators)
+
+## Dashboard API
+
+| Method | Path | Notes |
+|---|---|---|
+| GET | /api/dashboard/summary | Any signed-in user; only the blocks of the user's modules are returned |
+
+The summary is calculated by the database function `dashboard_summary` (migration 007).
+A role without the `bi` module never receives sales numbers. `GET /api/erp/orders` also
+accepts `customer_id` to list the orders of one customer.
+`backend/sql_tests/integration_flow_test.sql` runs the whole journey (customer, stock, order,
+dashboard, BI, cancellation) and rolls everything back.

@@ -1,6 +1,6 @@
 import { getCurrentSession, logoutUser, onSignedOut } from "../services/auth.service.js";
 import { getMyProfile } from "../services/profile.service.js";
-import { listCustomers } from "../services/customers.service.js";
+import { getCustomer, listCustomers } from "../services/customers.service.js";
 import { listProducts } from "../services/products.service.js";
 import { cancelOrder, createOrder, getOrder, listOrders } from "../services/orders.service.js";
 import {
@@ -18,12 +18,16 @@ const LOGIN_URL = "/index.html";
 const DASHBOARD_URL = "/pages/dashboard.html";
 const PAGE_SIZE = 10;
 const PICKER_SIZE = 100;
+const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 const page = document.getElementById("orders-page");
 const list = document.getElementById("order-list");
 const statusFilter = document.getElementById("status-filter");
 const newButton = document.getElementById("new-order");
 const logoutButton = document.getElementById("logout-button");
+const customerFilter = document.getElementById("customer-filter");
+const customerFilterName = document.getElementById("customer-filter-name");
+const clearCustomerFilter = document.getElementById("clear-customer-filter");
 const pagination = document.getElementById("pagination");
 const pageInfo = document.getElementById("page-info");
 const previousButton = document.getElementById("page-previous");
@@ -48,7 +52,17 @@ const detailNotes = document.getElementById("detail-notes");
 const cancelOrderButton = document.getElementById("cancel-order");
 const closeDetailButton = document.getElementById("close-detail");
 
+// "?customer=<id>" (from the CRM or the BI page) shows only the orders of that customer.
+// It is only a filter: the id is checked here and again by the backend.
+function readCustomerFromUrl() {
+  const value = new URLSearchParams(window.location.search).get("customer");
+  return value && UUID_PATTERN.test(value) ? value : "";
+}
+
 const state = {
+  customerId: readCustomerFromUrl(),
+  customerName: "",
+  modules: [],
   status: "",
   offset: 0,
   total: 0,
@@ -119,7 +133,7 @@ async function loadOrders() {
   if (!token) return;
 
   const result = await listOrders(
-    { status: state.status, limit: PAGE_SIZE, offset: state.offset },
+    { status: state.status, customerId: state.customerId, limit: PAGE_SIZE, offset: state.offset },
     token
   );
 
@@ -132,7 +146,10 @@ async function loadOrders() {
     }
 
     state.total = total;
-    renderOrderList(list, items, "Aún no hay pedidos.", openDetail);
+    const emptyText = state.customerId
+      ? "Este cliente aún no tiene pedidos."
+      : "Aún no hay pedidos.";
+    renderOrderList(list, items, emptyText, openDetail);
     renderPagination(items.length);
     return;
   }
@@ -188,6 +205,15 @@ async function openNewOrder() {
     return;
   }
 
+  // The picker only holds the first customers; if we came from a customer's page, make sure
+  // that customer is in it.
+  let preselected = state.customerId;
+  if (preselected && !customers.data.items.some((customer) => customer.id === preselected)) {
+    const extra = await getCustomer(preselected, token);
+    if (extra.ok) customers.data.items.unshift(extra.data);
+    else preselected = "";
+  }
+
   const options = customers.data.items.map((customer) => {
     const option = document.createElement("option");
     option.value = customer.id;
@@ -200,12 +226,13 @@ async function openNewOrder() {
   placeholder.value = "";
   placeholder.textContent = "Elige un cliente";
   customerSelect.replaceChildren(placeholder, ...options);
+  if (preselected) customerSelect.value = preselected;
 
   state.lines = createOrderLines(linesContainer, totalElement, products.data.items);
   state.lines.reset();
 
   formPanel.hidden = false;
-  customerSelect.focus();
+  (preselected ? linesContainer.querySelector("select") : customerSelect).focus();
 }
 
 async function handleSubmit(event) {
@@ -340,6 +367,35 @@ async function handleCancelOrder() {
   }
 }
 
+// ---- customer filter ----
+
+async function showCustomerFilter(token) {
+  if (!state.customerId) {
+    customerFilter.hidden = true;
+    return;
+  }
+
+  // Only users with the CRM module can read a customer; the others see a generic text.
+  state.customerName = "";
+  if (state.modules.includes("crm")) {
+    const customer = await getCustomer(state.customerId, token);
+    if (customer.ok) state.customerName = customer.data.full_name;
+  }
+
+  customerFilterName.textContent = state.customerName
+    ? `Mostrando los pedidos de ${state.customerName}`
+    : "Mostrando los pedidos de un cliente";
+  customerFilter.hidden = false;
+}
+
+clearCustomerFilter.addEventListener("click", () => {
+  state.customerId = "";
+  state.offset = 0;
+  customerFilter.hidden = true;
+  window.history.replaceState(null, "", window.location.pathname);
+  loadOrders();
+});
+
 // ---- events ----
 
 statusFilter.addEventListener("change", () => {
@@ -396,10 +452,12 @@ async function init() {
   }
 
   // The backend also checks these permissions; this only hides the buttons.
+  state.modules = me.profile.modules;
   state.canCreate = me.profile.permissions.includes("orders:create");
   state.canCancel = me.profile.permissions.includes("orders:cancel");
   newButton.hidden = !state.canCreate;
 
+  await showCustomerFilter(token);
   await loadOrders();
   page.hidden = false;
   initMotion();

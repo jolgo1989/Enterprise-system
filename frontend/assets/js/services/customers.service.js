@@ -9,6 +9,10 @@ export function listCustomers({ search = "", limit, offset }, accessToken) {
   return apiGet(`${BASE}?${params}`, accessToken);
 }
 
+export function getCustomer(id, accessToken) {
+  return apiGet(`${BASE}/${encodeURIComponent(id)}`, accessToken);
+}
+
 export function createCustomer(data, accessToken) {
   return apiPost(BASE, data, accessToken);
 }

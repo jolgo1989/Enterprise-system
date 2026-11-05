@@ -10,6 +10,7 @@
     <link rel="stylesheet" href="/assets/css/base.css" />
     <link rel="stylesheet" href="/assets/css/dashboard.css" />
     <link rel="stylesheet" href="/assets/css/admin.css" />
+    <link rel="stylesheet" href="/assets/css/integration.css" />
   </head>
   <body>
     <button
@@ -32,9 +33,7 @@
       <header class="dashboard-header">
         <p class="dashboard-brand">Enterprise System</p>
         <div class="header-actions">
-          <a class="btn btn-secondary" href="/pages/dashboard.html" data-page-link>
-            ← Panel
-          </a>
+          <nav id="app-nav" class="app-nav" aria-label="Principal"></nav>    
           <button type="button" id="logout-button" class="btn btn-secondary">
             Cerrar sesión
           </button>
@@ -52,6 +51,7 @@
       </main>
     </div>
 
+    <script type="module" src="/assets/js/nav.js"></script>
     <script type="module" src="/assets/js/pages/admin.js"></script>
   </body>
 </html>

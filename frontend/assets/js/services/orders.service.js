@@ -3,9 +3,11 @@ import { apiGet, apiPost } from "./api.client.js";
 const BASE = "/api/erp/orders";
 
 // Viewing needs ERP access. Creating needs "orders:create"; cancelling "orders:cancel".
-export function listOrders({ status = "", limit, offset }, accessToken) {
+// customerId (optional) shows only the orders of one customer.
+export function listOrders({ status = "", customerId = "", limit, offset }, accessToken) {
   const params = new URLSearchParams({ limit: String(limit), offset: String(offset) });
   if (status) params.set("status", status);
+  if (customerId) params.set("customer_id", customerId);
   return apiGet(`${BASE}?${params}`, accessToken);
 }
 

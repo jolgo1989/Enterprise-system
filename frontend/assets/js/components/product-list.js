@@ -1,24 +1,5 @@
-const money = new Intl.NumberFormat("es-CO", {
-  style: "currency",
-  currency: "COP",
-  maximumFractionDigits: 2,
-});
-
-function createText(tag, className, text) {
-  const element = document.createElement(tag);
-  element.className = className;
-  element.textContent = text;
-  return element;
-}
-
-function createActionButton(label, className, onClick) {
-  const button = document.createElement("button");
-  button.type = "button";
-  button.className = `btn btn-secondary ${className}`;
-  button.textContent = label;
-  button.addEventListener("click", onClick);
-  return button;
-}
+import { createActionButton, createText } from "../dom.js";
+import { formatMoney } from "../formatters.js";
 
 function createStockBadge(product) {
   const isOut = product.stock === 0;
@@ -45,9 +26,9 @@ function createRow(product, canWrite, { onEdit, onAdjust }) {
 
   const title = createText("span", "product-name", product.name);
   info.append(title);
-  // Price arrives as text ("25000.50"); Number() is only used to format it for display.
+  // Price arrives as text ("25000.50"); formatMoney parses it for display.
   info.append(
-    createText("span", "product-detail", `${product.sku} · ${money.format(Number(product.price))}`)
+    createText("span", "product-detail", `${product.sku} · ${formatMoney(product.price)}`)
   );
   if (!product.is_active) info.append(createText("span", "product-detail", "Inactivo"));
 

@@ -100,28 +100,28 @@ async function loadProducts() {
     token
   );
 
-  if (result.ok) {
-    const { items, total } = result.data;
-
-    if (items.length === 0 && state.offset > 0) {
-      state.offset = Math.max(0, state.offset - PAGE_SIZE);
-      return loadProducts();
-    }
-
-    state.total = total;
-    const emptyText = state.search
-      ? "Ningún producto coincide con la búsqueda."
-      : "Aún no hay productos.";
-    renderProductList(list, items, emptyText, state.canWrite, {
-      onEdit: openProductForm,
-      onAdjust: openStockForm,
-    });
-    renderPagination(items.length);
+  if (!result.ok) {
+    if (await leaveIfUnauthorized(result)) return;
+    showMessage("error", messageForStatus(result.status));
     return;
   }
 
-  if (await leaveIfUnauthorized(result)) return;
-  showMessage("error", messageForStatus(result.status));
+  const { items, total } = result.data;
+
+  if (items.length === 0 && state.offset > 0) {
+    state.offset = Math.max(0, state.offset - PAGE_SIZE);
+    return loadProducts();
+  }
+
+  state.total = total;
+  const emptyText = state.search
+    ? "Ningún producto coincide con la búsqueda."
+    : "Aún no hay productos.";
+  renderProductList(list, items, emptyText, state.canWrite, {
+    onEdit: openProductForm,
+    onAdjust: openStockForm,
+  });
+  renderPagination(items.length);
 }
 
 function renderPagination(shown) {
@@ -146,7 +146,7 @@ function closePanels() {
 function openProductForm(product = null) {
   hideMessage();
   closePanels();
-  state.editingId = product ? product.id : null;
+  state.editingId = product?.id ?? null;
   productTitle.textContent = product ? "Editar producto" : "Nuevo producto";
 
   const fields = productForm.elements;
@@ -155,7 +155,7 @@ function openProductForm(product = null) {
   fields.description.value = product?.description ?? "";
   fields.price.value = product?.price ?? "";
   fields.min_stock.value = product?.min_stock ?? 0;
-  fields.is_active.checked = product ? product.is_active : true;
+  fields.is_active.checked = product?.is_active ?? true;
 
   productPanel.hidden = false;
   fields.sku.focus();
@@ -327,4 +327,4 @@ async function init() {
 }
 
 initThemeToggle();
-init();
+void init();

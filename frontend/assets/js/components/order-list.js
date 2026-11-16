@@ -1,24 +1,5 @@
-const money = new Intl.NumberFormat("es-CO", {
-  style: "currency",
-  currency: "COP",
-  maximumFractionDigits: 2,
-});
-
-export function formatMoney(value) {
-  // Amounts arrive as text ("68001.00"); Number() is only used to format them for display.
-  return money.format(Number(value));
-}
-
-export function formatDate(isoDate) {
-  return new Date(isoDate).toLocaleString("es-CO", { dateStyle: "medium", timeStyle: "short" });
-}
-
-function createText(tag, className, text) {
-  const element = document.createElement(tag);
-  element.className = className;
-  element.textContent = text;
-  return element;
-}
+import { createActionButton, createText } from "../dom.js";
+import { formatDate, formatMoney } from "../formatters.js";
 
 export function createStatusBadge(status) {
   const badge = createText(
@@ -44,11 +25,7 @@ function createRow(order, onView) {
   const side = document.createElement("div");
   side.className = "order-side";
 
-  const view = document.createElement("button");
-  view.type = "button";
-  view.className = "btn btn-secondary order-view";
-  view.textContent = "Ver";
-  view.addEventListener("click", () => onView(order));
+  const view = createActionButton("Ver", "order-view", () => onView(order));
 
   side.append(createStatusBadge(order.status), view);
   row.append(info, side);

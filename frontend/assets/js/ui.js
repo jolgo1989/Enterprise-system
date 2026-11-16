@@ -20,6 +20,7 @@ export function setFieldError(input, message) {
 
 export function showMessage(type, text) {
   const box = document.getElementById("form-message");
+  if (!box) return;
   box.textContent = text;
   box.className = `message message-${type}`;
   box.hidden = false;
@@ -28,6 +29,7 @@ export function showMessage(type, text) {
 
 export function hideMessage() {
   const box = document.getElementById("form-message");
+  if (!box) return;
   box.hidden = true;
   box.textContent = "";
 }
@@ -35,7 +37,6 @@ export function hideMessage() {
 export function setLoading(button, isLoading, loadingText = "Procesando...") {
   if (isLoading) {
     button.dataset.originalText = button.textContent;
-    button.textContent = "";
 
     const spinner = document.createElement("span");
     spinner.className = "spinner";
@@ -44,7 +45,7 @@ export function setLoading(button, isLoading, loadingText = "Procesando...") {
     const label = document.createElement("span");
     label.textContent = loadingText;
 
-    button.append(spinner, label);
+    button.replaceChildren(spinner, label);
     spinnerByButton.set(button, startSpinner(spinner));
   } else {
     spinnerByButton.get(button)?.stop();
@@ -69,8 +70,9 @@ export function focusFirstInvalidField(form) {
 export function initPasswordToggles() {
   document.querySelectorAll(".toggle-password").forEach((button) => {
     button.addEventListener("click", () => {
-      const { target } = button.dataset;
-      const input = document.getElementById(target);
+      const input = document.getElementById(button.dataset.target);
+      if (!input) return;
+
       const shouldShow = input.type === "password";
       input.type = shouldShow ? "text" : "password";
       button.textContent = shouldShow ? "Ocultar" : "Mostrar";

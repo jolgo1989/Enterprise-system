@@ -6,7 +6,7 @@ const EASE_IN = [0.4, 0, 1, 1];
 const SPRING = { type: "spring", stiffness: 420, damping: 26 };
 
 export function prefersReducedMotion() {
-  return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  return window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches ?? false;
 }
 
 export function canAnimate() {

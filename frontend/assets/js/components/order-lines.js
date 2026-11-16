@@ -1,4 +1,4 @@
-import { formatMoney } from "./order-list.js";
+import { formatMoney } from "../formatters.js";
 
 // The editor for the products of a new order: one line per product, with a live total.
 // The total shown here is only an estimate: the server recalculates it from the real prices.

@@ -65,19 +65,18 @@ async function loadOverview() {
 
   const days = Number(periodSelect.value);
   setLoading(refreshButton, true, "Actualizando...");
-  const result = await getOverview(days, session.access_token);
+  const { ok, status, data } = await getOverview(days, session.access_token);
   setLoading(refreshButton, false);
 
-  if (!result.ok) {
-    if (result.status === 401) {
+  if (!ok) {
+    if (status === 401) {
       await endSessionAndLeave();
       return;
     }
-    showMessage("error", messageForStatus(result.status));
+    showMessage("error", messageForStatus(status));
     return;
   }
 
-  const data = result.data;
   rangeLabel.textContent = formatRange(data.period);
   renderKpis(kpis, data.kpis, data.period.days);
   renderSalesChart(salesChart, data.sales_by_day);
@@ -105,21 +104,21 @@ async function init() {
     return;
   }
 
-  const me = await getMyProfile(session.access_token);
+  const { ok, status, profile } = await getMyProfile(session.access_token);
 
-  if (!me.ok) {
-    if (me.status === 401) {
+  if (!ok) {
+    if (status === 401) {
       await endSessionAndLeave();
       return;
     }
-    showMessage("error", messageForStatus(me.status));
+    showMessage("error", messageForStatus(status));
     page.hidden = false;
     initMotion();
     return;
   }
 
   // Convenience only: the backend refuses users without the BI module on every request.
-  if (!me.profile.modules.includes("bi")) {
+  if (!profile.modules.includes("bi")) {
     window.location.replace(DASHBOARD_URL);
     return;
   }
@@ -131,4 +130,4 @@ async function init() {
 }
 
 initThemeToggle();
-init();
+void init();

@@ -32,8 +32,10 @@ async function initNav() {
   const me = await getMyProfile(session.access_token);
   if (!me.ok) return; // each page already explains its own errors
 
-  const allowed = LINKS.filter((link) => !link.module || me.profile.modules.includes(link.module));
-  container.replaceChildren(...allowed.map(createLink));
+  const allowed = LINKS.filter(
+    ({ module }) => !module || me.profile.modules.includes(module)
+  );
+  container.replaceChildren(...allowed.map((link) => createLink(link)));
 }
 
-initNav();
+void initNav();

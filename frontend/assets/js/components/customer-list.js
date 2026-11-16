@@ -1,18 +1,4 @@
-function createText(tag, className, text) {
-  const element = document.createElement(tag);
-  element.className = className;
-  element.textContent = text;
-  return element;
-}
-
-function createActionButton(label, className, onClick) {
-  const button = document.createElement("button");
-  button.type = "button";
-  button.className = `btn btn-secondary ${className}`;
-  button.textContent = label;
-  button.addEventListener("click", onClick);
-  return button;
-}
+import { createActionButton, createText } from "../dom.js";
 
 function createRow(customer, { onEdit, onDelete, onOrders }) {
   const row = document.createElement("li");
@@ -28,7 +14,7 @@ function createRow(customer, { onEdit, onDelete, onOrders }) {
 
   const actions = document.createElement("div");
   actions.className = "customer-actions";
-    // "Pedidos" only exists if the page passes the handler (users with the ERP module).
+  // "Pedidos" only exists if the page passes the handler (users with the ERP module).
   if (onOrders) {
     actions.append(createActionButton("Pedidos", "customer-orders", () => onOrders(customer)));
   }

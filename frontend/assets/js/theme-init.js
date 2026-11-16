@@ -5,7 +5,7 @@
   const STORAGE_KEY = "theme";
 
   const getSystemTheme = () =>
-    window.matchMedia?.("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+    window.matchMedia?.("(prefers-color-scheme: dark)")?.matches ? "dark" : "light";
 
   const readStoredTheme = () => {
     try {

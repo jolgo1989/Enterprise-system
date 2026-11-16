@@ -1,3 +1,5 @@
+import { createText } from "../dom.js";
+
 const MODULES = [
   { key: "crm", title: "CRM", description: "Clientes y relaciones comerciales" },
   { key: "erp", title: "ERP", description: "Productos, inventario y ventas" },
@@ -12,19 +14,11 @@ function createCard(module, isAllowed, onOpen) {
   card.disabled = !isAllowed;
   card.dataset.module = module.key;
 
-  const title = document.createElement("span");
-  title.className = "module-card-title";
-  title.textContent = module.title;
-
-  const description = document.createElement("span");
-  description.className = "module-card-description";
-  description.textContent = module.description;
-
-  const state = document.createElement("span");
-  state.className = "module-card-state";
-  state.textContent = isAllowed ? "Abrir" : "Sin acceso";
-
-  card.append(title, description, state);
+  card.append(
+    createText("span", "module-card-title", module.title),
+    createText("span", "module-card-description", module.description),
+    createText("span", "module-card-state", isAllowed ? "Abrir" : "Sin acceso")
+  );
 
   if (isAllowed) {
     card.addEventListener("click", () => onOpen(module));

@@ -80,29 +80,32 @@ async function loadCustomers() {
     token
   );
 
-  if (result.ok) {
-    const { items, total } = result.data;
-
-    // The last customer of a page was deleted: go back one page.
-    if (items.length === 0 && state.offset > 0) {
-      state.offset = Math.max(0, state.offset - PAGE_SIZE);
-      return loadCustomers();
-    }
-
-    state.total = total;
-    const emptyText = state.search ? "Ningún cliente coincide con la búsqueda." : "Aún no hay clientes. Crea el primero.";
-       renderCustomerList(list, items, emptyText, {
-      onEdit: openForm,
-      onDelete: handleDelete,
-      // Only users with the ERP module get the "Pedidos" button (the backend checks it too).
-      onOrders: state.canSeeOrders ? openOrders : undefined,
-    });
-    renderPagination(items.length);
+  if (!result.ok) {
+    if (await leaveIfUnauthorized(result)) return;
+    showMessage("error", messageForStatus(result.status));
     return;
   }
 
-  if (await leaveIfUnauthorized(result)) return;
-  showMessage("error", messageForStatus(result.status));
+  const { items, total } = result.data;
+
+  // The last customer of a page was deleted: go back one page.
+  if (items.length === 0 && state.offset > 0) {
+    state.offset = Math.max(0, state.offset - PAGE_SIZE);
+    return loadCustomers();
+  }
+
+  state.total = total;
+  const emptyText = state.search
+    ? "Ningún cliente coincide con la búsqueda."
+    : "Aún no hay clientes. Crea el primero.";
+
+  renderCustomerList(list, items, emptyText, {
+    onEdit: openForm,
+    onDelete: handleDelete,
+    // Only users with the ERP module get the "Pedidos" button (the backend checks it too).
+    onOrders: state.canSeeOrders ? openOrders : undefined,
+  });
+  renderPagination(items.length);
 }
 
 function renderPagination(shown) {
@@ -124,7 +127,7 @@ function openOrders(customer) {
 
 function openForm(customer = null) {
   hideMessage();
-  state.editingId = customer ? customer.id : null;
+  state.editingId = customer?.id ?? null;
   formTitle.textContent = customer ? "Editar cliente" : "Nuevo cliente";
 
   form.elements.full_name.value = customer?.full_name ?? "";
@@ -282,4 +285,4 @@ async function init() {
 }
 
 initThemeToggle();
-init();
+void init();

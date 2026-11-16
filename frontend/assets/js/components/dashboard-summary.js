@@ -1,9 +1,5 @@
-const count = new Intl.NumberFormat("es-CO");
-const money = new Intl.NumberFormat("es-CO", {
-  style: "currency",
-  currency: "COP",
-  maximumFractionDigits: 2,
-});
+import { createText } from "../dom.js";
+import { formatCount, formatMoney } from "../formatters.js";
 
 function createTile({ label, value, note, href, warn }) {
   const tile = document.createElement("a");
@@ -17,10 +13,7 @@ function createTile({ label, value, note, href, warn }) {
     ["strong", "summary-value", value],
     ["span", "summary-note", note],
   ]) {
-    const element = document.createElement(tag);
-    element.className = className;
-    element.textContent = text;
-    tile.append(element);
+    tile.append(createText(tag, className, text));
   }
   return tile;
 }
@@ -33,7 +26,7 @@ export function renderDashboardSummary(container, summary) {
   if (summary.crm) {
     tiles.push({
       label: "Clientes",
-      value: count.format(summary.crm.customers),
+      value: formatCount(summary.crm.customers),
       note: "Registrados en el CRM",
       href: "/pages/crm.html",
     });
@@ -43,20 +36,20 @@ export function renderDashboardSummary(container, summary) {
     tiles.push(
       {
         label: "Productos activos",
-        value: count.format(summary.erp.active_products),
+        value: formatCount(summary.erp.active_products),
         note: "En el catálogo",
         href: "/pages/erp.html",
       },
       {
         label: "Stock bajo",
-        value: count.format(summary.erp.low_stock_products),
+        value: formatCount(summary.erp.low_stock_products),
         note: "En o bajo su mínimo",
         href: "/pages/erp.html",
         warn: summary.erp.low_stock_products > 0,
       },
       {
         label: "Pedidos de hoy",
-        value: count.format(summary.erp.orders_today),
+        value: formatCount(summary.erp.orders_today),
         note: "Completados",
         href: "/pages/orders.html",
       }
@@ -64,17 +57,17 @@ export function renderDashboardSummary(container, summary) {
   }
 
   if (summary.bi) {
-    // Amounts arrive as text ("68001.00"); Number() is only used to format them.
+    // Amounts arrive as text ("68001.00"); formatMoney parses them for display.
     tiles.push(
       {
         label: "Ventas de hoy",
-        value: money.format(Number(summary.bi.revenue_today)),
+        value: formatMoney(summary.bi.revenue_today),
         note: "Pedidos completados",
         href: "/pages/bi.html",
       },
       {
         label: "Ventas de 7 días",
-        value: money.format(Number(summary.bi.revenue_week)),
+        value: formatMoney(summary.bi.revenue_week),
         note: "Incluye hoy",
         href: "/pages/bi.html",
       }

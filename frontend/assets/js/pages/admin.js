@@ -44,19 +44,19 @@ async function handleSave(user, role) {
     return false;
   }
 
-  const result = await changeUserRole(user.id, role, session.access_token);
+  const { ok, status } = await changeUserRole(user.id, role, session.access_token);
 
-  if (result.ok) {
+  if (ok) {
     showMessage("success", `Rol de ${user.full_name} actualizado a ${ROLE_LABELS[role]}.`);
     return true;
   }
 
-  if (result.status === 401) {
+  if (status === 401) {
     await endSessionAndLeave();
     return false;
   }
 
-  showMessage("error", messageForStatus(result.status));
+  showMessage("error", messageForStatus(status));
   return false;
 }
 
@@ -67,20 +67,20 @@ async function init() {
     return;
   }
 
-  const me = await getMyProfile(session.access_token);
+  const { ok, status, profile } = await getMyProfile(session.access_token);
 
-  if (!me.ok) {
-    if (me.status === 401) {
+  if (!ok) {
+    if (status === 401) {
       await endSessionAndLeave();
       return;
     }
-    showMessage("error", messageForStatus(me.status));
+    showMessage("error", messageForStatus(status));
     showPage();
     return;
   }
 
   // Convenience only: the backend refuses non-admins on every admin endpoint anyway.
-  if (!me.profile.modules.includes("admin")) {
+  if (!profile.modules.includes("admin")) {
     window.location.replace(DASHBOARD_URL);
     return;
   }
@@ -88,7 +88,7 @@ async function init() {
   const users = await listUsers(session.access_token);
 
   if (users.ok) {
-    renderUserList(userList, users.data, me.profile.id, handleSave);
+    renderUserList(userList, users.data, profile.id, handleSave);
   } else if (users.status === 401) {
     await endSessionAndLeave();
     return;
@@ -108,4 +108,4 @@ logoutButton.addEventListener("click", async () => {
 onSignedOut(() => window.location.replace(LOGIN_URL));
 
 initThemeToggle();
-init();
+void init();

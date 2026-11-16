@@ -1,3 +1,4 @@
+import { createText } from "../dom.js";
 import { ASSIGNABLE_ROLES, ROLE_LABELS } from "../roles.js";
 import { setLoading } from "../ui.js";
 
@@ -10,15 +11,10 @@ function createRow(user, isSelf, onSave) {
   const info = document.createElement("div");
   info.className = "user-info";
 
-  const name = document.createElement("span");
-  name.className = "user-name";
-  name.textContent = isSelf ? `${user.full_name} (tú)` : user.full_name;
-
-  const email = document.createElement("span");
-  email.className = "user-email";
-  email.textContent = user.email ?? "Sin correo";
-
-  info.append(name, email);
+  info.append(
+    createText("span", "user-name", isSelf ? `${user.full_name} (tú)` : user.full_name),
+    createText("span", "user-email", user.email ?? "Sin correo")
+  );
 
   const controls = document.createElement("div");
   controls.className = "user-controls";

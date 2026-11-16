@@ -33,8 +33,8 @@ modulesContainer.before(summaryContainer);
 
 // The numbers are a nice extra: if they fail, the dashboard still works without them.
 async function loadSummary(accessToken) {
-  const result = await getDashboardSummary(accessToken);
-  if (result.ok) renderDashboardSummary(summaryContainer, result.data);
+  const { ok, data } = await getDashboardSummary(accessToken);
+  if (ok) renderDashboardSummary(summaryContainer, data);
 }
 const logoutButton = document.getElementById("logout-button");
 
@@ -59,18 +59,18 @@ async function handleOpenModule(module) {
     return;
   }
 
-  const result = await openModule(module.key, session.access_token);
+  const { ok, status } = await openModule(module.key, session.access_token);
 
-  if (result.ok) {
+  if (ok) {
     showMessage(
       "success",
       `Módulo ${module.title} disponible. Su contenido se construye en las siguientes etapas.`
     );
-  } else if (result.status === 401) {
+  } else if (status === 401) {
     await endSessionAndLeave();
-  } else if (result.status === 403) {
+  } else if (status === 403) {
     showMessage("error", "No tienes acceso a este módulo.");
-  } else if (result.status === 0) {
+  } else if (status === 0) {
     showMessage("error", "No se pudo conectar con el servidor. Comprueba que el backend esté encendido.");
   } else {
     showMessage("error", "No se pudo abrir el módulo. Inténtalo de nuevo.");
@@ -84,23 +84,25 @@ async function init() {
     return;
   }
 
-  const result = await getMyProfile(session.access_token);
+  const { ok, status, profile } = await getMyProfile(session.access_token);
 
-  if (result.ok) {
-    const { full_name: fullName, role, modules } = result.profile;
+  if (ok) {
+    const { full_name: fullName, role, modules } = profile;
 
     greeting.textContent = `Hola, ${fullName}`;
     roleBadge.textContent = ROLE_LABELS[role] ?? role;
     renderModuleCards(modulesContainer, modules, handleOpenModule);
-    if (modules.length > 0) loadSummary(session.access_token); // not awaited: tiles appear when ready
 
-    if (modules.length === 0) {
+    if (modules.length > 0) {
+      // Not awaited: the tiles appear when ready.
+      void loadSummary(session.access_token);
+    } else {
       showMessage(
         "info",
         "Tu cuenta fue creada correctamente. Un administrador debe asignarte un rol para habilitar los módulos."
       );
     }
-  } else if (result.status === 401) {
+  } else if (status === 401) {
     // The backend rejected the token: end the session and ask for a new login.
     await endSessionAndLeave();
     return;
@@ -111,7 +113,7 @@ async function init() {
     renderModuleCards(modulesContainer, [], handleOpenModule);
     showMessage(
       "error",
-      result.status === 0
+      status === 0
         ? "No se pudo conectar con el servidor. Comprueba que el backend esté encendido."
         : "No se pudo cargar tu perfil. Recarga la página."
     );
@@ -130,4 +132,4 @@ logoutButton.addEventListener("click", async () => {
 onSignedOut(() => window.location.replace(LOGIN_URL));
 
 initThemeToggle();
-init();
+void init();

@@ -1,13 +1,7 @@
-import { formatMoney } from "./order-list.js";
+import { createText } from "../dom.js";
+import { formatCount, formatMoney } from "../formatters.js";
 
 const SVG_NS = "http://www.w3.org/2000/svg";
-
-function createText(tag, className, text) {
-  const element = document.createElement(tag);
-  element.className = className;
-  element.textContent = text;
-  return element;
-}
 
 // "+12 %" / "-5 %" compared with the previous period of the same length.
 // Number() is only used here to calculate a display percentage.
@@ -35,7 +29,6 @@ function createTile(label, value, note, tone) {
 }
 
 export function renderKpis(container, kpis, days) {
-  const count = new Intl.NumberFormat("es-CO");
   container.replaceChildren(
     createTile(
       "Ventas",
@@ -44,21 +37,21 @@ export function renderKpis(container, kpis, days) {
     ),
     createTile(
       "Pedidos",
-      count.format(kpis.orders),
+      formatCount(kpis.orders),
       describeChange(kpis.orders, kpis.orders_previous)
     ),
     createTile("Ticket promedio", formatMoney(kpis.average_ticket), "Venta media por pedido"),
-    createTile("Unidades vendidas", count.format(kpis.units_sold), `En los últimos ${days} días`),
+    createTile("Unidades vendidas", formatCount(kpis.units_sold), `En los últimos ${days} días`),
     createTile(
       "Pedidos cancelados",
-      count.format(kpis.cancelled_orders),
+      formatCount(kpis.cancelled_orders),
       "No cuentan como venta",
       kpis.cancelled_orders > 0 ? "warn" : ""
     ),
-    createTile("Clientes nuevos", count.format(kpis.new_customers), `En los últimos ${days} días`),
+    createTile("Clientes nuevos", formatCount(kpis.new_customers), `En los últimos ${days} días`),
     createTile(
       "Stock bajo",
-      count.format(kpis.low_stock_products),
+      formatCount(kpis.low_stock_products),
       "Productos en o bajo su mínimo",
       kpis.low_stock_products > 0 ? "warn" : ""
     ),
@@ -162,7 +155,7 @@ function renderRanking(container, rows, emptyText) {
 
       const head = document.createElement("div");
       head.className = "rank-head";
-            // A row may link somewhere (the customers ranking links to that customer's orders).
+      // A row may link somewhere (the customers ranking links to that customer's orders).
       let name = createText("span", "rank-name", row.name);
       if (row.href) {
         name = createText("a", "rank-name rank-link", row.name);
@@ -173,7 +166,6 @@ function renderRanking(container, rows, emptyText) {
         name,
         createText("span", "rank-value", formatMoney(row.revenue))
       );
-
 
       const track = document.createElement("div");
       track.className = "rank-track";
@@ -215,7 +207,9 @@ export function renderTopCustomers(container, customers) {
 
 export function renderLowStock(container, products) {
   if (products.length === 0) {
-    container.replaceChildren(createText("li", "bi-empty", "Todo el inventario está por encima de su mínimo."));
+    container.replaceChildren(
+      createText("li", "bi-empty", "Todo el inventario está por encima de su mínimo.")
+    );
     return;
   }
 

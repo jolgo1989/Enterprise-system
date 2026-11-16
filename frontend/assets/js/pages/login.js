@@ -43,18 +43,18 @@ form.addEventListener("submit", async (event) => {
 
   setLoading(submitButton, true, "Ingresando...");
 
-  const result = await loginUser({
+  const { ok, message } = await loginUser({
     email: emailInput.value.trim(),
     password: passwordInput.value,
   });
 
-  if (result.ok) {
+  if (ok) {
     window.location.assign(DASHBOARD_URL);
     return;
   }
 
   setLoading(submitButton, false);
-  showMessage("error", result.message);
+  showMessage("error", message);
   passwordInput.value = "";
   passwordInput.focus();
 });
@@ -67,4 +67,4 @@ async function redirectIfSignedIn() {
 initPasswordToggles();
 initThemeToggle();
 initMotion();
-redirectIfSignedIn();
+void redirectIfSignedIn();

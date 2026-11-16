@@ -68,19 +68,19 @@ form.addEventListener("submit", async (event) => {
 
   setLoading(submitButton, true, "Creando cuenta...");
 
-  const result = await registerUser({
+  const { ok, message, needsEmailConfirmation } = await registerUser({
     fullName: fullNameInput.value.trim(),
     email: emailInput.value.trim(),
     password: passwordInput.value,
   });
 
-  if (!result.ok) {
+  if (!ok) {
     setLoading(submitButton, false);
-    showMessage("error", result.message);
+    showMessage("error", message);
     return;
   }
 
-  if (result.needsEmailConfirmation) {
+  if (needsEmailConfirmation) {
     setLoading(submitButton, false);
     form.reset();
     showMessage(
@@ -101,4 +101,4 @@ async function redirectIfSignedIn() {
 initPasswordToggles();
 initThemeToggle();
 initMotion();
-redirectIfSignedIn();
+void redirectIfSignedIn();

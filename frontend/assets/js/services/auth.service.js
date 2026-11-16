@@ -22,10 +22,10 @@ function failure(message) {
 }
 
 function toFailure(error) {
-  if (error && error.name === "AuthRetryableFetchError") {
+  if (error?.name === "AuthRetryableFetchError") {
     return failure(NETWORK_MESSAGE);
   }
-  return failure(ERROR_MESSAGES[error && error.code] ?? DEFAULT_MESSAGE);
+  return failure(ERROR_MESSAGES[error?.code] ?? DEFAULT_MESSAGE);
 }
 
 export async function registerUser({ fullName, email, password }) {

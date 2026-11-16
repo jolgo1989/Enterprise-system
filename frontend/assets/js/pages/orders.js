@@ -3,13 +3,10 @@ import { getMyProfile } from "../services/profile.service.js";
 import { getCustomer, listCustomers } from "../services/customers.service.js";
 import { listProducts } from "../services/products.service.js";
 import { cancelOrder, createOrder, getOrder, listOrders } from "../services/orders.service.js";
-import {
-  createStatusBadge,
-  formatDate,
-  formatMoney,
-  renderOrderList,
-} from "../components/order-list.js";
+import { createStatusBadge, renderOrderList } from "../components/order-list.js";
 import { createOrderLines } from "../components/order-lines.js";
+import { createText } from "../dom.js";
+import { formatDate, formatMoney } from "../formatters.js";
 import { showMessage, hideMessage, setLoading } from "../ui.js";
 import { initThemeToggle } from "../theme.js";
 import { initMotion } from "../motion.js";
@@ -79,7 +76,7 @@ async function endSessionAndLeave() {
 
 // The stock and availability rules come from the server; the SKU is the part after ": ".
 function skuFrom(detail) {
-  return detail && detail.includes(": ") ? detail.split(": ")[1] : null;
+  return detail?.includes(": ") ? detail.split(": ")[1] : null;
 }
 
 function messageForError(result) {
@@ -137,25 +134,25 @@ async function loadOrders() {
     token
   );
 
-  if (result.ok) {
-    const { items, total } = result.data;
-
-    if (items.length === 0 && state.offset > 0) {
-      state.offset = Math.max(0, state.offset - PAGE_SIZE);
-      return loadOrders();
-    }
-
-    state.total = total;
-    const emptyText = state.customerId
-      ? "Este cliente aún no tiene pedidos."
-      : "Aún no hay pedidos.";
-    renderOrderList(list, items, emptyText, openDetail);
-    renderPagination(items.length);
+  if (!result.ok) {
+    if (await leaveIfUnauthorized(result)) return;
+    showMessage("error", messageForError(result));
     return;
   }
 
-  if (await leaveIfUnauthorized(result)) return;
-  showMessage("error", messageForError(result));
+  const { items, total } = result.data;
+
+  if (items.length === 0 && state.offset > 0) {
+    state.offset = Math.max(0, state.offset - PAGE_SIZE);
+    return loadOrders();
+  }
+
+  state.total = total;
+  const emptyText = state.customerId
+    ? "Este cliente aún no tiene pedidos."
+    : "Aún no hay pedidos.";
+  renderOrderList(list, items, emptyText, openDetail);
+  renderPagination(items.length);
 }
 
 function renderPagination(shown) {
@@ -188,12 +185,11 @@ async function openNewOrder() {
     listProducts({ limit: PICKER_SIZE, offset: 0 }, token),
   ]);
 
-  for (const result of [customers, products]) {
-    if (!result.ok) {
-      if (await leaveIfUnauthorized(result)) return;
-      showMessage("error", messageForError(result));
-      return;
-    }
+  const failed = [customers, products].find(({ ok }) => !ok);
+  if (failed) {
+    if (await leaveIfUnauthorized(failed)) return;
+    showMessage("error", messageForError(failed));
+    return;
   }
 
   if (customers.data.items.length === 0) {
@@ -239,7 +235,7 @@ async function handleSubmit(event) {
   event.preventDefault();
   hideMessage();
 
-  const items = state.lines ? state.lines.getItems() : [];
+  const items = state.lines?.getItems() ?? [];
   if (!customerSelect.value || items.length === 0) {
     showMessage("error", "Elige un cliente y al menos un producto.");
     return;
@@ -271,13 +267,6 @@ async function handleSubmit(event) {
 }
 
 // ---- detail and cancel ----
-
-function createText(tag, className, text) {
-  const element = document.createElement(tag);
-  element.className = className;
-  element.textContent = text;
-  return element;
-}
 
 function renderDetail(order) {
   state.viewingId = order.id;
@@ -464,4 +453,4 @@ async function init() {
 }
 
 initThemeToggle();
-init();
+void init();

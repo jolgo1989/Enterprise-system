@@ -1,0 +1,25 @@
+# Secrets and local configuration
+.env
+.env.*
+!.env.example
+
+# Local environments and caches
+.venv
+__pycache__
+*.py[cod]
+.pytest_cache
+.ruff_cache
+.mypy_cache
+.coverage
+htmlcov
+
+# Development-only files, not needed inside the API image
+tests
+sql_tests
+migrations
+docs
+site
+README.md
+mkdocs.yml
+Dockerfile
+.dockerignore

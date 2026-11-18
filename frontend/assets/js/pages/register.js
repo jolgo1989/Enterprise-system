@@ -1,20 +1,20 @@
+import { initMotion } from "../motion.js";
+import { getCurrentSession, registerUser } from "../services/auth.service.js";
+import { initThemeToggle } from "../theme.js";
 import {
-  validateFullName,
+  focusFirstInvalidField,
+  hideMessage,
+  initPasswordToggles,
+  setFieldError,
+  setLoading,
+  showMessage,
+} from "../ui.js";
+import {
   validateEmail,
+  validateFullName,
   validateNewPassword,
   validatePasswordConfirmation,
 } from "../validators.js";
-import {
-  setFieldError,
-  showMessage,
-  hideMessage,
-  setLoading,
-  focusFirstInvalidField,
-  initPasswordToggles,
-} from "../ui.js";
-import { registerUser, getCurrentSession } from "../services/auth.service.js";
-import { initThemeToggle } from "../theme.js";
-import { initMotion } from "../motion.js";
 
 const DASHBOARD_URL = "/pages/dashboard.html?v=3";
 
@@ -40,7 +40,7 @@ function checkPassword() {
 function checkConfirmation() {
   return setFieldError(
     confirmInput,
-    validatePasswordConfirmation(passwordInput.value, confirmInput.value)
+    validatePasswordConfirmation(passwordInput.value, confirmInput.value),
   );
 }
 
@@ -85,7 +85,7 @@ form.addEventListener("submit", async (event) => {
     form.reset();
     showMessage(
       "success",
-      "Cuenta creada. Revisa tu correo para confirmarla antes de iniciar sesión."
+      "Cuenta creada. Revisa tu correo para confirmarla antes de iniciar sesión.",
     );
     return;
   }

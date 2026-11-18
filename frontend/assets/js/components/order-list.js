@@ -5,7 +5,7 @@ export function createStatusBadge(status) {
   const badge = createText(
     "span",
     "status-badge",
-    status === "cancelled" ? "Cancelado" : "Completado"
+    status === "cancelled" ? "Cancelado" : "Completado",
   );
   if (status === "cancelled") badge.classList.add("status-cancelled");
   return badge;
@@ -19,7 +19,11 @@ function createRow(order, onView) {
   info.className = "order-info";
   info.append(
     createText("span", "order-customer", order.customer_name),
-    createText("span", "order-detail", `${formatMoney(order.total)} · ${formatDate(order.created_at)}`)
+    createText(
+      "span",
+      "order-detail",
+      `${formatMoney(order.total)} · ${formatDate(order.created_at)}`,
+    ),
   );
 
   const side = document.createElement("div");

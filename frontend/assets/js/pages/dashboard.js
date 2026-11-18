@@ -1,13 +1,13 @@
-import { getCurrentSession, logoutUser, onSignedOut } from "../services/auth.service.js";
-import { getMyProfile } from "../services/profile.service.js";
-import { openModule } from "../services/modules.service.js";
-import { getDashboardSummary } from "../services/dashboard.service.js";
-import { renderModuleCards } from "../components/module-cards.js";
 import { renderDashboardSummary } from "../components/dashboard-summary.js";
-import { ROLE_LABELS } from "../roles.js";
-import { showMessage, hideMessage, setLoading } from "../ui.js";
-import { initThemeToggle } from "../theme.js";
+import { renderModuleCards } from "../components/module-cards.js";
 import { initMotion } from "../motion.js";
+import { ROLE_LABELS } from "../roles.js";
+import { getCurrentSession, logoutUser, onSignedOut } from "../services/auth.service.js";
+import { getDashboardSummary } from "../services/dashboard.service.js";
+import { openModule } from "../services/modules.service.js";
+import { getMyProfile } from "../services/profile.service.js";
+import { initThemeToggle } from "../theme.js";
+import { hideMessage, setLoading, showMessage } from "../ui.js";
 
 const LOGIN_URL = "/index.html";
 
@@ -64,14 +64,17 @@ async function handleOpenModule(module) {
   if (ok) {
     showMessage(
       "success",
-      `Módulo ${module.title} disponible. Su contenido se construye en las siguientes etapas.`
+      `Módulo ${module.title} disponible. Su contenido se construye en las siguientes etapas.`,
     );
   } else if (status === 401) {
     await endSessionAndLeave();
   } else if (status === 403) {
     showMessage("error", "No tienes acceso a este módulo.");
   } else if (status === 0) {
-    showMessage("error", "No se pudo conectar con el servidor. Comprueba que el backend esté encendido.");
+    showMessage(
+      "error",
+      "No se pudo conectar con el servidor. Comprueba que el backend esté encendido.",
+    );
   } else {
     showMessage("error", "No se pudo abrir el módulo. Inténtalo de nuevo.");
   }
@@ -99,7 +102,7 @@ async function init() {
     } else {
       showMessage(
         "info",
-        "Tu cuenta fue creada correctamente. Un administrador debe asignarte un rol para habilitar los módulos."
+        "Tu cuenta fue creada correctamente. Un administrador debe asignarte un rol para habilitar los módulos.",
       );
     }
   } else if (status === 401) {
@@ -115,7 +118,7 @@ async function init() {
       "error",
       status === 0
         ? "No se pudo conectar con el servidor. Comprueba que el backend esté encendido."
-        : "No se pudo cargar tu perfil. Recarga la página."
+        : "No se pudo cargar tu perfil. Recarga la página.",
     );
   }
 

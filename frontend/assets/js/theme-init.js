@@ -1,3 +1,4 @@
+// biome-ignore lint/suspicious/noRedundantUseStrict: classic script loaded before ES modules.
 "use strict";
 
 (() => {

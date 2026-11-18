@@ -1,15 +1,15 @@
+import { renderCustomerList } from "../components/customer-list.js";
+import { initMotion } from "../motion.js";
 import { getCurrentSession, logoutUser, onSignedOut } from "../services/auth.service.js";
-import { getMyProfile } from "../services/profile.service.js";
 import {
   createCustomer,
   deleteCustomer,
   listCustomers,
   updateCustomer,
 } from "../services/customers.service.js";
-import { renderCustomerList } from "../components/customer-list.js";
-import { showMessage, hideMessage, setLoading } from "../ui.js";
+import { getMyProfile } from "../services/profile.service.js";
 import { initThemeToggle } from "../theme.js";
-import { initMotion } from "../motion.js";
+import { hideMessage, setLoading, showMessage } from "../ui.js";
 
 const LOGIN_URL = "/index.html";
 const DASHBOARD_URL = "/pages/dashboard.html";
@@ -44,7 +44,8 @@ function messageForStatus(status) {
     return "No se pudo conectar con el servidor. Comprueba que el backend esté encendido.";
   }
   if (status === 409) return "Ya existe un cliente con ese correo.";
-  if (status === 422) return "Revisa los datos: nombre (mínimo 2 letras), correo y teléfono válidos.";
+  if (status === 422)
+    return "Revisa los datos: nombre (mínimo 2 letras), correo y teléfono válidos.";
   if (status === 403) return "No tienes acceso al módulo de clientes.";
   if (status === 404) return "Ese cliente ya no existe. Se actualizó la lista.";
   return "No se pudo completar la operación. Inténtalo de nuevo.";
@@ -77,7 +78,7 @@ async function loadCustomers() {
 
   const result = await listCustomers(
     { search: state.search, limit: PAGE_SIZE, offset: state.offset },
-    token
+    token,
   );
 
   if (!result.ok) {
@@ -121,7 +122,6 @@ function renderPagination(shown) {
 function openOrders(customer) {
   window.location.assign(`/pages/orders.html?customer=${encodeURIComponent(customer.id)}`);
 }
-
 
 // ---- form ----
 

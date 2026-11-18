@@ -1,15 +1,15 @@
-import { getCurrentSession, logoutUser, onSignedOut } from "../services/auth.service.js";
-import { getMyProfile } from "../services/profile.service.js";
-import { getCustomer, listCustomers } from "../services/customers.service.js";
-import { listProducts } from "../services/products.service.js";
-import { cancelOrder, createOrder, getOrder, listOrders } from "../services/orders.service.js";
-import { createStatusBadge, renderOrderList } from "../components/order-list.js";
 import { createOrderLines } from "../components/order-lines.js";
+import { createStatusBadge, renderOrderList } from "../components/order-list.js";
 import { createText } from "../dom.js";
 import { formatDate, formatMoney } from "../formatters.js";
-import { showMessage, hideMessage, setLoading } from "../ui.js";
-import { initThemeToggle } from "../theme.js";
 import { initMotion } from "../motion.js";
+import { getCurrentSession, logoutUser, onSignedOut } from "../services/auth.service.js";
+import { getCustomer, listCustomers } from "../services/customers.service.js";
+import { cancelOrder, createOrder, getOrder, listOrders } from "../services/orders.service.js";
+import { listProducts } from "../services/products.service.js";
+import { getMyProfile } from "../services/profile.service.js";
+import { initThemeToggle } from "../theme.js";
+import { hideMessage, setLoading, showMessage } from "../ui.js";
 
 const LOGIN_URL = "/index.html";
 const DASHBOARD_URL = "/pages/dashboard.html";
@@ -131,7 +131,7 @@ async function loadOrders() {
 
   const result = await listOrders(
     { status: state.status, customerId: state.customerId, limit: PAGE_SIZE, offset: state.offset },
-    token
+    token,
   );
 
   if (!result.ok) {
@@ -148,9 +148,7 @@ async function loadOrders() {
   }
 
   state.total = total;
-  const emptyText = state.customerId
-    ? "Este cliente aún no tiene pedidos."
-    : "Aún no hay pedidos.";
+  const emptyText = state.customerId ? "Este cliente aún no tiene pedidos." : "Aún no hay pedidos.";
   renderOrderList(list, items, emptyText, openDetail);
   renderPagination(items.length);
 }
@@ -247,7 +245,7 @@ async function handleSubmit(event) {
   setLoading(submitButton, true, "Creando...");
   const result = await createOrder(
     { customerId: customerSelect.value, notes: notesInput.value.trim(), items },
-    token
+    token,
   );
   setLoading(submitButton, false);
 
@@ -255,7 +253,7 @@ async function handleSubmit(event) {
     closePanels();
     showMessage(
       "success",
-      `Pedido creado por ${formatMoney(result.data.total)}. El stock ya se descontó.`
+      `Pedido creado por ${formatMoney(result.data.total)}. El stock ya se descontó.`,
     );
     state.offset = 0;
     await loadOrders();
@@ -274,11 +272,11 @@ function renderDetail(order) {
 
   detailMeta.replaceChildren(
     createStatusBadge(order.status),
-    createText("span", "order-detail", formatDate(order.created_at))
+    createText("span", "order-detail", formatDate(order.created_at)),
   );
   if (order.cancelled_at) {
     detailMeta.append(
-      createText("span", "order-detail", `Cancelado el ${formatDate(order.cancelled_at)}`)
+      createText("span", "order-detail", `Cancelado el ${formatDate(order.cancelled_at)}`),
     );
   }
 
@@ -287,15 +285,19 @@ function renderDetail(order) {
       const row = document.createElement("li");
       row.className = "detail-item";
       row.append(
-        createText("span", "detail-item-name", `${item.quantity} × ${item.product_name} (${item.sku})`),
+        createText(
+          "span",
+          "detail-item-name",
+          `${item.quantity} × ${item.product_name} (${item.sku})`,
+        ),
         createText(
           "span",
           "detail-item-price",
-          `${formatMoney(item.unit_price)} c/u · ${formatMoney(item.line_total)}`
-        )
+          `${formatMoney(item.unit_price)} c/u · ${formatMoney(item.line_total)}`,
+        ),
       );
       return row;
-    })
+    }),
   );
 
   detailTotal.textContent = formatMoney(order.total);
@@ -329,7 +331,9 @@ async function handleCancelOrder() {
   hideMessage();
 
   if (
-    !window.confirm("¿Cancelar este pedido? Las unidades volverán al inventario y no se puede deshacer.")
+    !window.confirm(
+      "¿Cancelar este pedido? Las unidades volverán al inventario y no se puede deshacer.",
+    )
   ) {
     return;
   }

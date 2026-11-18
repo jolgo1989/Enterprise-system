@@ -17,7 +17,7 @@ function createCard(module, isAllowed, onOpen) {
   card.append(
     createText("span", "module-card-title", module.title),
     createText("span", "module-card-description", module.description),
-    createText("span", "module-card-state", isAllowed ? "Abrir" : "Sin acceso")
+    createText("span", "module-card-state", isAllowed ? "Abrir" : "Sin acceso"),
   );
 
   if (isAllowed) {
@@ -31,6 +31,6 @@ function createCard(module, isAllowed, onOpen) {
 // This only affects what is shown: the backend enforces the real permissions.
 export function renderModuleCards(container, allowedKeys, onOpen) {
   container.replaceChildren(
-    ...MODULES.map((module) => createCard(module, allowedKeys.includes(module.key), onOpen))
+    ...MODULES.map((module) => createCard(module, allowedKeys.includes(module.key), onOpen)),
   );
 }

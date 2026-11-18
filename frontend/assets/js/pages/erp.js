@@ -1,15 +1,15 @@
+import { renderProductList } from "../components/product-list.js";
+import { initMotion } from "../motion.js";
 import { getCurrentSession, logoutUser, onSignedOut } from "../services/auth.service.js";
-import { getMyProfile } from "../services/profile.service.js";
 import {
   adjustStock,
   createProduct,
   listProducts,
   updateProduct,
 } from "../services/products.service.js";
-import { renderProductList } from "../components/product-list.js";
-import { showMessage, hideMessage, setLoading } from "../ui.js";
+import { getMyProfile } from "../services/profile.service.js";
 import { initThemeToggle } from "../theme.js";
-import { initMotion } from "../motion.js";
+import { hideMessage, setLoading, showMessage } from "../ui.js";
 
 const LOGIN_URL = "/index.html";
 const DASHBOARD_URL = "/pages/dashboard.html";
@@ -58,8 +58,10 @@ function messageForStatus(status) {
   if (status === 0) {
     return "No se pudo conectar con el servidor. Comprueba que el backend esté encendido.";
   }
-  if (status === 409) return "Operación rechazada: el código (SKU) ya existe o no hay stock suficiente.";
-  if (status === 422) return "Revisa los datos: código, nombre (mínimo 2 letras), precio y cantidades válidos.";
+  if (status === 409)
+    return "Operación rechazada: el código (SKU) ya existe o no hay stock suficiente.";
+  if (status === 422)
+    return "Revisa los datos: código, nombre (mínimo 2 letras), precio y cantidades válidos.";
   if (status === 403) return "No tienes permiso para realizar esta acción.";
   if (status === 404) return "Ese producto ya no existe. Se actualizó la lista.";
   return "No se pudo completar la operación. Inténtalo de nuevo.";
@@ -97,7 +99,7 @@ async function loadProducts() {
       limit: PAGE_SIZE,
       offset: state.offset,
     },
-    token
+    token,
   );
 
   if (!result.ok) {
@@ -196,7 +198,9 @@ async function handleProductSubmit(event) {
     closePanels();
     showMessage(
       "success",
-      isEditing ? "Producto actualizado." : "Producto creado. Usa «Ajustar stock» para registrar sus existencias."
+      isEditing
+        ? "Producto actualizado."
+        : "Producto creado. Usa «Ajustar stock» para registrar sus existencias.",
     );
     await loadProducts();
     return;

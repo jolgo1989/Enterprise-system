@@ -5,6 +5,7 @@
   grid-template-columns: 1fr;
   grid-template-rows: minmax(0, 1fr);
   block-size: 100vh;
+  /* biome-ignore lint/suspicious/noDuplicateProperties: 100dvh fallback for browsers without dynamic viewport units. */
   block-size: 100dvh;
 }
 

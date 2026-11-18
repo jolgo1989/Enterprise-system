@@ -1,19 +1,21 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="es">
   <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Pedidos · Enterprise System</title>
     <script src="/assets/js/theme-init.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/motion@12.43.0/dist/motion.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.117.2/dist/umd/supabase.js"></script>
-    <link rel="stylesheet" href="/assets/css/base.css" />
-    <link rel="stylesheet" href="/assets/css/dashboard.css" />
-    <link rel="stylesheet" href="/assets/css/admin.css" />
-    <link rel="stylesheet" href="/assets/css/crm.css" />
-    <link rel="stylesheet" href="/assets/css/erp.css" />
-    <link rel="stylesheet" href="/assets/css/orders.css" />
-    <link rel="stylesheet" href="/assets/css/integration.css" />
+    <script
+      src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.117.2/dist/umd/supabase.js"
+    ></script>
+    <link rel="stylesheet" href="/assets/css/base.css">
+    <link rel="stylesheet" href="/assets/css/dashboard.css">
+    <link rel="stylesheet" href="/assets/css/admin.css">
+    <link rel="stylesheet" href="/assets/css/crm.css">
+    <link rel="stylesheet" href="/assets/css/erp.css">
+    <link rel="stylesheet" href="/assets/css/orders.css">
+    <link rel="stylesheet" href="/assets/css/integration.css">
   </head>
   <body>
     <button
@@ -23,12 +25,36 @@
       aria-label="Cambiar a modo oscuro"
       title="Cambiar a modo oscuro"
     >
-      <svg class="icon-moon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <svg
+        class="icon-moon"
+        viewBox="0 0 24 24"
+        width="20"
+        height="20"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        aria-hidden="true"
+      >
         <path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z" />
       </svg>
-      <svg class="icon-sun" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <svg
+        class="icon-sun"
+        viewBox="0 0 24 24"
+        width="20"
+        height="20"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        aria-hidden="true"
+      >
         <circle cx="12" cy="12" r="4" />
-        <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41" />
+        <path
+          d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"
+        />
       </svg>
     </button>
 
@@ -36,10 +62,8 @@
       <header class="dashboard-header">
         <p class="dashboard-brand">Enterprise System</p>
         <div class="header-actions">
-        <nav id="app-nav" class="app-nav" aria-label="Principal"></nav>
-          <button type="button" id="logout-button" class="btn btn-secondary">
-            Cerrar sesión
-          </button>
+          <nav id="app-nav" class="app-nav" aria-label="Principal"></nav>
+          <button type="button" id="logout-button" class="btn btn-secondary">Cerrar sesión</button>
         </div>
       </header>
 
@@ -48,7 +72,9 @@
 
         <div id="customer-filter" class="customer-filter" hidden>
           <span id="customer-filter-name"></span>
-          <button type="button" id="clear-customer-filter" class="btn btn-secondary">Ver todos</button>
+          <button type="button" id="clear-customer-filter" class="btn btn-secondary">
+            Ver todos
+          </button>
         </div>
 
         <div class="crm-toolbar">
@@ -85,12 +111,16 @@
 
             <p class="order-total-line crm-wide">
               Total estimado: <strong id="order-total">$ 0</strong>
-              <span class="order-detail">(el servidor calcula el total real con los precios actuales)</span>
+              <span class="order-detail"
+                >(el servidor calcula el total real con los precios actuales)</span
+              >
             </p>
 
             <div class="crm-form-actions crm-wide">
               <button type="submit" id="order-submit" class="btn">Crear pedido</button>
-              <button type="button" id="order-cancel-form" class="btn btn-secondary">Cancelar</button>
+              <button type="button" id="order-cancel-form" class="btn btn-secondary">
+                Cancelar
+              </button>
             </div>
           </form>
         </section>
@@ -102,7 +132,12 @@
           <p class="order-total-line">Total: <strong id="detail-total"></strong></p>
           <p id="detail-notes" class="order-detail" hidden></p>
           <div class="crm-form-actions">
-            <button type="button" id="cancel-order" class="btn btn-secondary customer-delete" hidden>
+            <button
+              type="button"
+              id="cancel-order"
+              class="btn btn-secondary customer-delete"
+              hidden
+            >
               Cancelar pedido
             </button>
             <button type="button" id="close-detail" class="btn btn-secondary">Cerrar</button>

@@ -9,7 +9,7 @@ export function createOrderLines(container, totalElement, products) {
       const select = line.querySelector("select");
       const quantity = Number(line.querySelector("input").value);
       const option = select.selectedOptions[0];
-      if (option && option.dataset.price && quantity > 0) {
+      if (option?.dataset.price && quantity > 0) {
         total += Number(option.dataset.price) * quantity;
       }
     }

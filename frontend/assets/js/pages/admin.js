@@ -1,11 +1,11 @@
+import { renderUserList } from "../components/user-list.js";
+import { initMotion } from "../motion.js";
+import { ROLE_LABELS } from "../roles.js";
+import { changeUserRole, listUsers } from "../services/admin.service.js";
 import { getCurrentSession, logoutUser, onSignedOut } from "../services/auth.service.js";
 import { getMyProfile } from "../services/profile.service.js";
-import { changeUserRole, listUsers } from "../services/admin.service.js";
-import { renderUserList } from "../components/user-list.js";
-import { ROLE_LABELS } from "../roles.js";
-import { showMessage, hideMessage, setLoading } from "../ui.js";
 import { initThemeToggle } from "../theme.js";
-import { initMotion } from "../motion.js";
+import { hideMessage, setLoading, showMessage } from "../ui.js";
 
 const LOGIN_URL = "/index.html";
 const DASHBOARD_URL = "/pages/dashboard.html";

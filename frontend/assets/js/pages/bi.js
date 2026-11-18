@@ -1,6 +1,3 @@
-import { getCurrentSession, logoutUser, onSignedOut } from "../services/auth.service.js";
-import { getMyProfile } from "../services/profile.service.js";
-import { getOverview } from "../services/bi.service.js";
 import {
   renderKpis,
   renderLowStock,
@@ -8,9 +5,12 @@ import {
   renderTopCustomers,
   renderTopProducts,
 } from "../components/bi-charts.js";
-import { showMessage, hideMessage, setLoading } from "../ui.js";
-import { initThemeToggle } from "../theme.js";
 import { initMotion } from "../motion.js";
+import { getCurrentSession, logoutUser, onSignedOut } from "../services/auth.service.js";
+import { getOverview } from "../services/bi.service.js";
+import { getMyProfile } from "../services/profile.service.js";
+import { initThemeToggle } from "../theme.js";
+import { hideMessage, setLoading, showMessage } from "../ui.js";
 
 const LOGIN_URL = "/index.html";
 const DASHBOARD_URL = "/pages/dashboard.html";

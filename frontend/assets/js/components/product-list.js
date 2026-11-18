@@ -28,7 +28,7 @@ function createRow(product, canWrite, { onEdit, onAdjust }) {
   info.append(title);
   // Price arrives as text ("25000.50"); formatMoney parses it for display.
   info.append(
-    createText("span", "product-detail", `${product.sku} · ${formatMoney(product.price)}`)
+    createText("span", "product-detail", `${product.sku} · ${formatMoney(product.price)}`),
   );
   if (!product.is_active) info.append(createText("span", "product-detail", "Inactivo"));
 
@@ -41,7 +41,7 @@ function createRow(product, canWrite, { onEdit, onAdjust }) {
     actions.className = "customer-actions";
     actions.append(
       createActionButton("Ajustar stock", "product-adjust", () => onAdjust(product)),
-      createActionButton("Editar", "product-edit", () => onEdit(product))
+      createActionButton("Editar", "product-edit", () => onEdit(product)),
     );
     side.append(actions);
   }

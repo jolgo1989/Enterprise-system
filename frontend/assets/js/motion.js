@@ -60,7 +60,7 @@ export async function transitionTheme(update, origin) {
 
   const radius = Math.hypot(
     Math.max(origin.x, window.innerWidth - origin.x),
-    Math.max(origin.y, window.innerHeight - origin.y)
+    Math.max(origin.y, window.innerHeight - origin.y),
   );
 
   const transition = document.startViewTransition(update);
@@ -79,7 +79,7 @@ export async function transitionTheme(update, origin) {
         duration: 0.7,
         ease: EASE_OUT,
         pseudoElement: "::view-transition-new(root)",
-      }
+      },
     );
     await transition.finished;
   } catch {
@@ -133,12 +133,12 @@ async function playEntrance() {
       animate(
         element,
         { opacity: [0, 1], y: [24, 0], scale: [0.98, 1] },
-        { duration: 0.6, ease: EASE_OUT }
-      )
+        { duration: 0.6, ease: EASE_OUT },
+      ),
     );
 
     const topLevelGroups = [...document.querySelectorAll("[data-enter-group]")].filter(
-      (group) => !group.parentElement.closest("[data-enter-group]")
+      (group) => !group.parentElement.closest("[data-enter-group]"),
     );
 
     const groupAnimations = topLevelGroups.flatMap((group) => {
@@ -152,13 +152,13 @@ async function playEntrance() {
             duration: 0.5,
             delay: stagger(0.05, { startDelay: 0.2 }),
             ease: EASE_OUT,
-          }
+          },
         ),
       ];
     });
 
     await Promise.all(
-      [...entranceAnimations, ...groupAnimations].map((animation) => animation.finished)
+      [...entranceAnimations, ...groupAnimations].map((animation) => animation.finished),
     );
   } catch {
     // Never leave the page hidden if an animation fails.
@@ -187,7 +187,7 @@ function initPageTransitions() {
           await animate(
             card,
             { opacity: 0, y: -12, scale: 0.98 },
-            { duration: 0.25, ease: EASE_IN }
+            { duration: 0.25, ease: EASE_IN },
           ).finished;
         }
       } finally {

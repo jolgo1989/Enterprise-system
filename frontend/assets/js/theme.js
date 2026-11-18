@@ -1,4 +1,4 @@
-import { transitionTheme, spinElement } from "./motion.js";
+import { spinElement, transitionTheme } from "./motion.js";
 
 const STORAGE_KEY = "theme";
 let isSwitching = false;

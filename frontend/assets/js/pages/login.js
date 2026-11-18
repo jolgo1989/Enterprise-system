@@ -1,15 +1,15 @@
-import { validateEmail, validateLoginPassword } from "../validators.js";
-import {
-  setFieldError,
-  showMessage,
-  hideMessage,
-  setLoading,
-  focusFirstInvalidField,
-  initPasswordToggles,
-} from "../ui.js";
-import { loginUser, getCurrentSession } from "../services/auth.service.js";
-import { initThemeToggle } from "../theme.js";
 import { initMotion } from "../motion.js";
+import { getCurrentSession, loginUser } from "../services/auth.service.js";
+import { initThemeToggle } from "../theme.js";
+import {
+  focusFirstInvalidField,
+  hideMessage,
+  initPasswordToggles,
+  setFieldError,
+  setLoading,
+  showMessage,
+} from "../ui.js";
+import { validateEmail, validateLoginPassword } from "../validators.js";
 
 const DASHBOARD_URL = "/pages/dashboard.html?v=3";
 

@@ -23,7 +23,7 @@ function createTile(label, value, note, tone) {
   tile.append(
     createText("span", "kpi-label", label),
     createText("strong", "kpi-value", value),
-    createText("span", "kpi-note", note)
+    createText("span", "kpi-note", note),
   );
   return tile;
 }
@@ -33,12 +33,12 @@ export function renderKpis(container, kpis, days) {
     createTile(
       "Ventas",
       formatMoney(kpis.revenue),
-      describeChange(kpis.revenue, kpis.revenue_previous)
+      describeChange(kpis.revenue, kpis.revenue_previous),
     ),
     createTile(
       "Pedidos",
       formatCount(kpis.orders),
-      describeChange(kpis.orders, kpis.orders_previous)
+      describeChange(kpis.orders, kpis.orders_previous),
     ),
     createTile("Ticket promedio", formatMoney(kpis.average_ticket), "Venta media por pedido"),
     createTile("Unidades vendidas", formatCount(kpis.units_sold), `En los últimos ${days} días`),
@@ -46,20 +46,20 @@ export function renderKpis(container, kpis, days) {
       "Pedidos cancelados",
       formatCount(kpis.cancelled_orders),
       "No cuentan como venta",
-      kpis.cancelled_orders > 0 ? "warn" : ""
+      kpis.cancelled_orders > 0 ? "warn" : "",
     ),
     createTile("Clientes nuevos", formatCount(kpis.new_customers), `En los últimos ${days} días`),
     createTile(
       "Stock bajo",
       formatCount(kpis.low_stock_products),
       "Productos en o bajo su mínimo",
-      kpis.low_stock_products > 0 ? "warn" : ""
+      kpis.low_stock_products > 0 ? "warn" : "",
     ),
     createTile(
       "Valor del inventario",
       formatMoney(kpis.inventory_value),
-      "A precio de venta, productos activos"
-    )
+      "A precio de venta, productos activos",
+    ),
   );
 }
 
@@ -106,7 +106,7 @@ export function renderSalesChart(container, salesByDay) {
       y1: margin.top + plotHeight,
       y2: margin.top + plotHeight,
       class: "bi-axis",
-    })
+    }),
   );
 
   salesByDay.forEach((day, index) => {
@@ -134,7 +134,7 @@ export function renderSalesChart(container, salesByDay) {
   axis.append(
     createText("span", "", shortDay(salesByDay[0].day)),
     createText("span", "", shortDay(salesByDay[middle].day)),
-    createText("span", "", shortDay(salesByDay[salesByDay.length - 1].day))
+    createText("span", "", shortDay(salesByDay[salesByDay.length - 1].day)),
   );
 
   container.replaceChildren(caption, chart, axis);
@@ -162,10 +162,7 @@ function renderRanking(container, rows, emptyText) {
         name.href = row.href;
         name.dataset.pageLink = "";
       }
-      head.append(
-        name,
-        createText("span", "rank-value", formatMoney(row.revenue))
-      );
+      head.append(name, createText("span", "rank-value", formatMoney(row.revenue)));
 
       const track = document.createElement("div");
       track.className = "rank-track";
@@ -176,7 +173,7 @@ function renderRanking(container, rows, emptyText) {
 
       item.append(head, track, createText("span", "rank-detail", row.detail));
       return item;
-    })
+    }),
   );
 }
 
@@ -188,7 +185,7 @@ export function renderTopProducts(container, products) {
       revenue: product.revenue,
       detail: `${product.sku} · ${product.units} unidad(es)`,
     })),
-    "Aún no hay productos vendidos."
+    "Aún no hay productos vendidos.",
   );
 }
 
@@ -201,14 +198,14 @@ export function renderTopCustomers(container, customers) {
       detail: `${customer.orders} pedido(s)`,
       href: `/pages/orders.html?customer=${encodeURIComponent(customer.customer_id)}`,
     })),
-    "Aún no hay clientes con compras."
+    "Aún no hay clientes con compras.",
   );
 }
 
 export function renderLowStock(container, products) {
   if (products.length === 0) {
     container.replaceChildren(
-      createText("li", "bi-empty", "Todo el inventario está por encima de su mínimo.")
+      createText("li", "bi-empty", "Todo el inventario está por encima de su mínimo."),
     );
     return;
   }
@@ -218,14 +215,18 @@ export function renderLowStock(container, products) {
       const item = document.createElement("li");
       item.className = "stock-row";
       const out = product.stock === 0;
-      const badge = createText("span", "stock-badge", out ? "Agotado" : `${product.stock} en stock`);
+      const badge = createText(
+        "span",
+        "stock-badge",
+        out ? "Agotado" : `${product.stock} en stock`,
+      );
       if (out) badge.classList.add("stock-out");
       item.append(
         createText("span", "rank-name", `${product.name} (${product.sku})`),
         createText("span", "rank-detail", `Mínimo: ${product.min_stock}`),
-        badge
+        badge,
       );
       return item;
-    })
+    }),
   );
 }

@@ -76,10 +76,7 @@ export function initPasswordToggles() {
       const shouldShow = input.type === "password";
       input.type = shouldShow ? "text" : "password";
       button.textContent = shouldShow ? "Ocultar" : "Mostrar";
-      button.setAttribute(
-        "aria-label",
-        shouldShow ? "Ocultar contraseña" : "Mostrar contraseña"
-      );
+      button.setAttribute("aria-label", shouldShow ? "Ocultar contraseña" : "Mostrar contraseña");
     });
   });
 }

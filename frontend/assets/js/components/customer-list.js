@@ -20,7 +20,7 @@ function createRow(customer, { onEdit, onDelete, onOrders }) {
   }
   actions.append(
     createActionButton("Editar", "customer-edit", () => onEdit(customer)),
-    createActionButton("Eliminar", "customer-delete", () => onDelete(customer))
+    createActionButton("Eliminar", "customer-delete", () => onDelete(customer)),
   );
   row.append(info, actions);
   return row;

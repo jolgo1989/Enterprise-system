@@ -1,17 +1,19 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="es">
   <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Clientes · Enterprise System</title>
     <script src="/assets/js/theme-init.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/motion@12.43.0/dist/motion.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.117.2/dist/umd/supabase.js"></script>
-    <link rel="stylesheet" href="/assets/css/base.css" />
-    <link rel="stylesheet" href="/assets/css/dashboard.css" />
-    <link rel="stylesheet" href="/assets/css/admin.css" />
-    <link rel="stylesheet" href="/assets/css/crm.css" />
-    <link rel="stylesheet" href="/assets/css/integration.css" />
+    <script
+      src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.117.2/dist/umd/supabase.js"
+    ></script>
+    <link rel="stylesheet" href="/assets/css/base.css">
+    <link rel="stylesheet" href="/assets/css/dashboard.css">
+    <link rel="stylesheet" href="/assets/css/admin.css">
+    <link rel="stylesheet" href="/assets/css/crm.css">
+    <link rel="stylesheet" href="/assets/css/integration.css">
   </head>
   <body>
     <button
@@ -21,12 +23,36 @@
       aria-label="Cambiar a modo oscuro"
       title="Cambiar a modo oscuro"
     >
-      <svg class="icon-moon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <svg
+        class="icon-moon"
+        viewBox="0 0 24 24"
+        width="20"
+        height="20"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        aria-hidden="true"
+      >
         <path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z" />
       </svg>
-      <svg class="icon-sun" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <svg
+        class="icon-sun"
+        viewBox="0 0 24 24"
+        width="20"
+        height="20"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        aria-hidden="true"
+      >
         <circle cx="12" cy="12" r="4" />
-        <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41" />
+        <path
+          d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"
+        />
       </svg>
     </button>
 
@@ -34,10 +60,8 @@
       <header class="dashboard-header">
         <p class="dashboard-brand">Enterprise System</p>
         <div class="header-actions">
-        <nav id="app-nav" class="app-nav" aria-label="Principal"></nav>
-          <button type="button" id="logout-button" class="btn btn-secondary">
-            Cerrar sesión
-          </button>
+          <nav id="app-nav" class="app-nav" aria-label="Principal"></nav>
+          <button type="button" id="logout-button" class="btn btn-secondary">Cerrar sesión</button>
         </div>
       </header>
 
@@ -53,7 +77,7 @@
             maxlength="100"
             autocomplete="off"
             aria-label="Buscar clientes"
-          />
+          >
           <button type="button" id="new-customer" class="btn crm-new">Nuevo cliente</button>
         </div>
 
@@ -64,19 +88,33 @@
           <form id="customer-form" novalidate class="crm-form">
             <label class="crm-label">
               Nombre completo
-              <input class="crm-input" name="full_name" type="text" required minlength="2" maxlength="120" autocomplete="off" />
+              <input
+                class="crm-input"
+                name="full_name"
+                type="text"
+                required
+                minlength="2"
+                maxlength="120"
+                autocomplete="off"
+              >
             </label>
             <label class="crm-label">
               Correo
-              <input class="crm-input" name="email" type="email" maxlength="254" autocomplete="off" />
+              <input class="crm-input" name="email" type="email" maxlength="254" autocomplete="off">
             </label>
             <label class="crm-label">
               Teléfono
-              <input class="crm-input" name="phone" type="tel" maxlength="30" autocomplete="off" />
+              <input class="crm-input" name="phone" type="tel" maxlength="30" autocomplete="off">
             </label>
             <label class="crm-label">
               Empresa
-              <input class="crm-input" name="company" type="text" maxlength="120" autocomplete="off" />
+              <input
+                class="crm-input"
+                name="company"
+                type="text"
+                maxlength="120"
+                autocomplete="off"
+              >
             </label>
             <label class="crm-label crm-wide">
               Notas

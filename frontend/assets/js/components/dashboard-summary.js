@@ -52,7 +52,7 @@ export function renderDashboardSummary(container, summary) {
         value: formatCount(summary.erp.orders_today),
         note: "Completados",
         href: "/pages/orders.html",
-      }
+      },
     );
   }
 
@@ -70,7 +70,7 @@ export function renderDashboardSummary(container, summary) {
         value: formatMoney(summary.bi.revenue_week),
         note: "Incluye hoy",
         href: "/pages/bi.html",
-      }
+      },
     );
   }
 

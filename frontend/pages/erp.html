@@ -1,18 +1,20 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="es">
   <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Productos · Enterprise System</title>
     <script src="/assets/js/theme-init.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/motion@12.43.0/dist/motion.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.117.2/dist/umd/supabase.js"></script>
-    <link rel="stylesheet" href="/assets/css/base.css" />
-    <link rel="stylesheet" href="/assets/css/dashboard.css" />
-    <link rel="stylesheet" href="/assets/css/admin.css" />
-    <link rel="stylesheet" href="/assets/css/crm.css" />
-    <link rel="stylesheet" href="/assets/css/erp.css" />
-    <link rel="stylesheet" href="/assets/css/integration.css" />
+    <script
+      src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.117.2/dist/umd/supabase.js"
+    ></script>
+    <link rel="stylesheet" href="/assets/css/base.css">
+    <link rel="stylesheet" href="/assets/css/dashboard.css">
+    <link rel="stylesheet" href="/assets/css/admin.css">
+    <link rel="stylesheet" href="/assets/css/crm.css">
+    <link rel="stylesheet" href="/assets/css/erp.css">
+    <link rel="stylesheet" href="/assets/css/integration.css">
   </head>
   <body>
     <button
@@ -22,12 +24,36 @@
       aria-label="Cambiar a modo oscuro"
       title="Cambiar a modo oscuro"
     >
-      <svg class="icon-moon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <svg
+        class="icon-moon"
+        viewBox="0 0 24 24"
+        width="20"
+        height="20"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        aria-hidden="true"
+      >
         <path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z" />
       </svg>
-      <svg class="icon-sun" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <svg
+        class="icon-sun"
+        viewBox="0 0 24 24"
+        width="20"
+        height="20"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        aria-hidden="true"
+      >
         <circle cx="12" cy="12" r="4" />
-        <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41" />
+        <path
+          d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"
+        />
       </svg>
     </button>
 
@@ -36,9 +62,7 @@
         <p class="dashboard-brand">Enterprise System</p>
         <div class="header-actions">
           <nav id="app-nav" class="app-nav" aria-label="Principal"></nav>
-          <button type="button" id="logout-button" class="btn btn-secondary">
-            Cerrar sesión
-          </button>
+          <button type="button" id="logout-button" class="btn btn-secondary">Cerrar sesión</button>
         </div>
       </header>
 
@@ -54,9 +78,9 @@
             maxlength="100"
             autocomplete="off"
             aria-label="Buscar productos"
-          />
+          >
           <label class="inline-check">
-            <input id="include-inactive" type="checkbox" />
+            <input id="include-inactive" type="checkbox">
             Mostrar inactivos
           </label>
           <button type="button" id="new-product" class="btn crm-new">Nuevo producto</button>
@@ -69,26 +93,57 @@
           <form id="product-form" novalidate class="crm-form">
             <label class="crm-label">
               Código (SKU)
-              <input class="crm-input" name="sku" type="text" required maxlength="40" autocomplete="off" />
+              <input
+                class="crm-input"
+                name="sku"
+                type="text"
+                required
+                maxlength="40"
+                autocomplete="off"
+              >
             </label>
             <label class="crm-label">
               Nombre
-              <input class="crm-input" name="name" type="text" required minlength="2" maxlength="120" autocomplete="off" />
+              <input
+                class="crm-input"
+                name="name"
+                type="text"
+                required
+                minlength="2"
+                maxlength="120"
+                autocomplete="off"
+              >
             </label>
             <label class="crm-label">
               Precio (COP)
-              <input class="crm-input" name="price" type="number" required min="0" step="0.01" inputmode="decimal" />
+              <input
+                class="crm-input"
+                name="price"
+                type="number"
+                required
+                min="0"
+                step="0.01"
+                inputmode="decimal"
+              >
             </label>
             <label class="crm-label">
               Stock mínimo
-              <input class="crm-input" name="min_stock" type="number" min="0" max="1000000" step="1" value="0" />
+              <input
+                class="crm-input"
+                name="min_stock"
+                type="number"
+                min="0"
+                max="1000000"
+                step="1"
+                value="0"
+              >
             </label>
             <label class="crm-label crm-wide">
               Descripción
               <textarea class="crm-input" name="description" rows="3" maxlength="1000"></textarea>
             </label>
             <label class="inline-check crm-wide">
-              <input name="is_active" type="checkbox" checked />
+              <input name="is_active" type="checkbox" checked>
               Producto activo
             </label>
             <div class="crm-form-actions crm-wide">
@@ -103,7 +158,15 @@
           <form id="stock-form" novalidate class="crm-form">
             <label class="crm-label">
               Cantidad (positiva suma, negativa resta)
-              <input class="crm-input" name="delta" type="number" required min="-1000000" max="1000000" step="1" />
+              <input
+                class="crm-input"
+                name="delta"
+                type="number"
+                required
+                min="-1000000"
+                max="1000000"
+                step="1"
+              >
             </label>
             <label class="crm-label">
               Motivo
@@ -131,7 +194,7 @@
       </main>
     </div>
 
-     <script type="module" src="/assets/js/nav.js"></script>
+    <script type="module" src="/assets/js/nav.js"></script>
     <script type="module" src="/assets/js/pages/erp.js"></script>
   </body>
 </html>

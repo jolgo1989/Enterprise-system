@@ -13,7 +13,7 @@ function createRow(user, isSelf, onSave) {
 
   info.append(
     createText("span", "user-name", isSelf ? `${user.full_name} (tú)` : user.full_name),
-    createText("span", "user-email", user.email ?? "Sin correo")
+    createText("span", "user-email", user.email ?? "Sin correo"),
   );
 
   const controls = document.createElement("div");
@@ -64,6 +64,6 @@ function createRow(user, isSelf, onSave) {
 // Draws one row per user. `onSave(user, newRole)` must resolve to true when saved.
 export function renderUserList(container, users, currentUserId, onSave) {
   container.replaceChildren(
-    ...users.map((user) => createRow(user, user.id === currentUserId, onSave))
+    ...users.map((user) => createRow(user, user.id === currentUserId, onSave)),
   );
 }

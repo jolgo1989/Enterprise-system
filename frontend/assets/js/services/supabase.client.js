@@ -1,4 +1,4 @@
-import { SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY } from "../config.js";
+import { SUPABASE_PUBLISHABLE_KEY, SUPABASE_URL } from "../config.js";
 
 function createSupabaseClient() {
   if (!window.supabase) {

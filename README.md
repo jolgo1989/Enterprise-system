@@ -34,16 +34,18 @@ Key rules: the browser never receives the secret key; roles are always read from
 
 ## Tech stack
 
-- **Frontend:** HTML5, CSS3, JavaScript ES modules, [Motion](https://motion.dev) (CDN), supabase-js (CDN)
+- **Frontend:** HTML5, CSS3, JavaScript ES modules, [Motion](https://motion.dev) (CDN), supabase-js (CDN), [Biome](https://biomejs.dev) (formatting and linting)
 - **Backend:** Python 3.13, FastAPI, Uvicorn, Pydantic, PyJWT, managed with `uv`
 - **Database and auth:** Supabase (PostgreSQL, Auth)
+- **Documentation:** [MkDocs](https://www.mkdocs.org) with the Material theme
 
 ## Project structure
 
 ```text
 enterprise-system/
 ├── README.md
-├── docs/                    deployment guide and security checklist
+├── mkdocs.yml               MkDocs configuration
+├── docs/                    documentation pages (Markdown)
 ├── backend/
 │   ├── Dockerfile  .dockerignore  .env.example  pyproject.toml  uv.lock
 │   ├── migrations/          001 ... 008, applied by hand in the Supabase SQL Editor
@@ -171,6 +173,28 @@ Database tests, run in the Supabase SQL Editor (they roll back everything they c
 | `sql_tests/orders_rollback_test.sql` | error `TEST OK: 17 checks passed` |
 | `sql_tests/integration_flow_test.sql` | error `TEST OK: 24 checks passed` |
 | `sql_tests/security_audit.sql` | row `RESUMEN: 0 problema(s) encontrado(s)` |
+
+## Documentation
+
+The full documentation (architecture, roles, API, database, deployment, security checklist)
+lives in `docs/` and is published with [MkDocs](https://www.mkdocs.org).
+
+To read it in your browser:
+
+```bash
+cd backend
+uv sync
+uv run mkdocs serve -f ../mkdocs.yml -a 127.0.0.1:8001
+```
+
+Open http://127.0.0.1:8001. The page refreshes as you edit the files in `docs/`.
+
+To generate the static site (it is created in `site/`, which is not committed):
+
+```bash
+cd backend
+uv run mkdocs build -f ../mkdocs.yml
+```
 
 ## Security
 

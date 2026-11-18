@@ -9,9 +9,9 @@ JavaScript con **módulos ES**, sin paso de compilación. Se sirve como archivos
 
 ```text
 frontend/
-├── index.html                login y registro
+├── index.html                login
 ├── _headers                  cabeceras de seguridad para el hosting estático
-├── pages/                    dashboard, crm, erp, orders, bi, admin
+├── pages/                    dashboard, crm, erp, orders, bi, admin, register
 └── assets/
     ├── css/
     └── js/

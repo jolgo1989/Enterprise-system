@@ -61,7 +61,7 @@ enterprise-system/
 │   └── tests/               pytest suite
 └── frontend/
     ├── index.html  _headers
-    ├── pages/               dashboard, crm, erp, orders, bi, admin
+    ├── pages/               dashboard, crm, erp, orders, bi, admin, register
     └── assets/
         ├── css/
         └── js/              config.js, nav.js, ui.js, theme.js, motion.js,

@@ -90,7 +90,8 @@ class FakeQuery:
                 rows = [row for row in rows if row[column] == value]
         for columns, term in self.search_terms:
             rows = [
-                row for row in rows
+                row
+                for row in rows
                 if any(term in str(row.get(column) or "").lower() for column in columns)
             ]
         return rows
@@ -101,8 +102,18 @@ class FakeQuery:
         if not field or not value:
             return
         for row in self.rows:
-            if row not in ignore_rows and str(row.get(field) or "").lower() == str(value).lower():
-                raise APIError({"code": "23505", "message": "duplicate key", "details": "", "hint": ""})
+            if (
+                row not in ignore_rows
+                and str(row.get(field) or "").lower() == str(value).lower()
+            ):
+                raise APIError(
+                    {
+                        "code": "23505",
+                        "message": "duplicate key",
+                        "details": "",
+                        "hint": "",
+                    }
+                )
 
     def execute(self):
         if self.error:
@@ -166,7 +177,9 @@ class FakeAuth:
 
 
 class FakeSupabaseClient:
-    def __init__(self, rows=None, error: Exception | None = None, auth_users=None, tables=None):
+    def __init__(
+        self, rows=None, error: Exception | None = None, auth_users=None, tables=None
+    ):
         self.rows = rows
         self.error = error
         self.tables = tables or {}
@@ -193,7 +206,9 @@ class FakeRpc:
 
     @staticmethod
     def _error(code, message, details=""):
-        return APIError({"code": code, "message": message, "details": details, "hint": ""})
+        return APIError(
+            {"code": code, "message": message, "details": details, "hint": ""}
+        )
 
     def execute(self):
         if self.client.error:
@@ -202,7 +217,7 @@ class FakeRpc:
             "adjust_product_stock": self._adjust_product_stock,
             "create_order": self._create_order,
             "cancel_order": self._cancel_order,
- 	    "bi_overview": self._bi_overview,
+            "bi_overview": self._bi_overview,
             "dashboard_summary": self._dashboard_summary,
         }[self.name]
         return handler()
@@ -219,12 +234,19 @@ class FakeRpc:
 
     def _movement(self, product_id, delta, reason, user_id):
         self.client.tables.setdefault("stock_movements", []).append(
-            {"product_id": product_id, "delta": delta, "reason": reason, "created_by": user_id}
+            {
+                "product_id": product_id,
+                "delta": delta,
+                "reason": reason,
+                "created_by": user_id,
+            }
         )
 
     def _adjust_product_stock(self):
         products = self.client.tables["products"]
-        product = next((p for p in products if p["id"] == self.params["p_product_id"]), None)
+        product = next(
+            (p for p in products if p["id"] == self.params["p_product_id"]), None
+        )
         if product is None:
             raise self._error("P0002", "product not found")
 
@@ -234,7 +256,10 @@ class FakeRpc:
 
         product["stock"] = new_stock
         self._movement(
-            product["id"], self.params["p_delta"], self.params["p_reason"], self.params["p_user_id"]
+            product["id"],
+            self.params["p_delta"],
+            self.params["p_reason"],
+            self.params["p_user_id"],
         )
         # The real function returns a single object, not a list.
         return FakeResponse(dict(product))
@@ -245,7 +270,9 @@ class FakeRpc:
         if not p["p_items"]:
             raise self._error("PS007", "order needs at least one item")
 
-        customer = next((c for c in tables["customers"] if c["id"] == p["p_customer_id"]), None)
+        customer = next(
+            (c for c in tables["customers"] if c["id"] == p["p_customer_id"]), None
+        )
         if customer is None:
             raise self._error("PS004", "customer not found")
 
@@ -254,7 +281,9 @@ class FakeRpc:
         for item in sorted(p["p_items"], key=lambda i: i["product_id"]):
             if item["quantity"] <= 0:
                 raise self._error("PS007", "invalid quantity")
-            product = next((x for x in tables["products"] if x["id"] == item["product_id"]), None)
+            product = next(
+                (x for x in tables["products"] if x["id"] == item["product_id"]), None
+            )
             if product is None:
                 raise self._error("PS001", "product not found", item["product_id"])
             if not product["is_active"]:
@@ -294,7 +323,7 @@ class FakeRpc:
                 "created_at": now,
                 "cancelled_at": None,
                 "created_by": p["p_user_id"],
-		"customer_id": customer["id"], 
+                "customer_id": customer["id"],
                 "customer": {
                     "id": customer["id"],
                     "full_name": customer["full_name"],
@@ -309,20 +338,25 @@ class FakeRpc:
     def _cancel_order(self):
         p = self.params
         tables = self.client.tables
-        order = next((o for o in tables.get("orders", []) if o["id"] == p["p_order_id"]), None)
+        order = next(
+            (o for o in tables.get("orders", []) if o["id"] == p["p_order_id"]), None
+        )
         if order is None:
             raise self._error("PS005", "order not found")
         if order["status"] == "cancelled":
             raise self._error("PS006", "order already cancelled")
 
         for item in order["items"]:
-            product = next(x for x in tables["products"] if x["id"] == item["product_id"])
+            product = next(
+                x for x in tables["products"] if x["id"] == item["product_id"]
+            )
             product["stock"] += item["quantity"]
             self._movement(product["id"], item["quantity"], "return", p["p_user_id"])
 
         order["status"] = "cancelled"
         order["cancelled_at"] = datetime.now(UTC).isoformat()
         return FakeResponse(p["p_order_id"])
+
 
 class FakeSigningKey:
     def __init__(self, key):
@@ -379,7 +413,10 @@ def set_crm_database(role="seller", customers=None):
     """Fake database with the current user's profile and a customers table."""
     profile = {"id": USER_ID, "full_name": "Ana Pérez", "role": role}
     client = FakeSupabaseClient(
-        tables={"profiles": [profile], "customers": customers if customers is not None else []}
+        tables={
+            "profiles": [profile],
+            "customers": customers if customers is not None else [],
+        }
     )
     app.dependency_overrides[get_db_admin] = lambda: client
     return client
@@ -398,6 +435,7 @@ def set_erp_database(role="warehouse", products=None):
     app.dependency_overrides[get_db_admin] = lambda: client
     return client
 
+
 def set_orders_database(role="seller", customers=None, products=None, orders=None):
     """Fake database for the orders tests: profile, customers, products, orders and the ledger."""
     profile = {"id": USER_ID, "full_name": "Ana Pérez", "role": role}
@@ -413,6 +451,7 @@ def set_orders_database(role="seller", customers=None, products=None, orders=Non
     app.dependency_overrides[get_db_admin] = lambda: client
     return client
 
+
 def set_bi_database(role="manager", overview=None):
     """Fake database for the BI tests: the profile and a prepared bi_overview answer."""
     profile = {"id": USER_ID, "full_name": "Ana Pérez", "role": role}
@@ -421,6 +460,7 @@ def set_bi_database(role="manager", overview=None):
     )
     app.dependency_overrides[get_db_admin] = lambda: client
     return client
+
 
 def set_dashboard_database(role="manager", summary=None):
     """Fake database for the dashboard tests: the profile and a prepared dashboard_summary answer."""

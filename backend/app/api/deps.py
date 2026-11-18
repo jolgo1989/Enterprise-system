@@ -93,7 +93,9 @@ def get_current_user(
 def require_module(module: Module) -> Callable[..., CurrentUser]:
     """Build a dependency that only lets users through if their role includes `module`."""
 
-    def dependency(current_user: CurrentUser = Depends(get_current_user)) -> CurrentUser:
+    def dependency(
+        current_user: CurrentUser = Depends(get_current_user),
+    ) -> CurrentUser:
         if module not in current_user.modules:
             raise HTTPException(
                 status_code=status.HTTP_403_FORBIDDEN,
@@ -107,7 +109,9 @@ def require_module(module: Module) -> Callable[..., CurrentUser]:
 def require_permission(permission: Permission) -> Callable[..., CurrentUser]:
     """Build a dependency that only lets users through if their role grants `permission`."""
 
-    def dependency(current_user: CurrentUser = Depends(get_current_user)) -> CurrentUser:
+    def dependency(
+        current_user: CurrentUser = Depends(get_current_user),
+    ) -> CurrentUser:
         if permission not in current_user.permissions:
             raise HTTPException(
                 status_code=status.HTTP_403_FORBIDDEN,

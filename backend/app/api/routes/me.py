@@ -7,5 +7,7 @@ router = APIRouter(tags=["auth"])
 
 
 @router.get("/me", response_model=CurrentUser)
-def read_current_user(current_user: CurrentUser = Depends(get_current_user)) -> CurrentUser:
+def read_current_user(
+    current_user: CurrentUser = Depends(get_current_user),
+) -> CurrentUser:
     return current_user

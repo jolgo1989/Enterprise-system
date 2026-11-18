@@ -43,23 +43,35 @@ def list_products(
         query = query.or_(f"name.ilike.{pattern},sku.ilike.{pattern}")
 
     response = query.order("name").range(offset, offset + limit - 1).execute()
-    return response.data, response.count if response.count is not None else len(response.data)
+    return response.data, response.count if response.count is not None else len(
+        response.data
+    )
 
 
 def get_product(client: Client, product_id: str) -> dict[str, Any] | None:
-    response = client.table("products").select(COLUMNS).eq("id", product_id).limit(1).execute()
+    response = (
+        client.table("products").select(COLUMNS).eq("id", product_id).limit(1).execute()
+    )
     return response.data[0] if response.data else None
 
 
-def create_product(client: Client, data: dict[str, Any], created_by: str) -> dict[str, Any]:
+def create_product(
+    client: Client, data: dict[str, Any], created_by: str
+) -> dict[str, Any]:
     try:
-        response = client.table("products").insert({**data, "created_by": created_by}).execute()
+        response = (
+            client.table("products")
+            .insert({**data, "created_by": created_by})
+            .execute()
+        )
     except APIError as error:
         _raise_if_duplicate(error)
     return response.data[0]
 
 
-def update_product(client: Client, product_id: str, data: dict[str, Any]) -> dict[str, Any] | None:
+def update_product(
+    client: Client, product_id: str, data: dict[str, Any]
+) -> dict[str, Any] | None:
     try:
         response = client.table("products").update(data).eq("id", product_id).execute()
     except APIError as error:
@@ -74,7 +86,12 @@ def adjust_stock(
     try:
         response = client.rpc(
             "adjust_product_stock",
-            {"p_product_id": product_id, "p_delta": delta, "p_reason": reason, "p_user_id": user_id},
+            {
+                "p_product_id": product_id,
+                "p_delta": delta,
+                "p_reason": reason,
+                "p_user_id": user_id,
+            },
         ).execute()
     except APIError as error:
         if _code(error) == NO_DATA_FOUND:

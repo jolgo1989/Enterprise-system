@@ -5,11 +5,11 @@ import os
 os.environ["SUPABASE_URL"] = "https://test-project.supabase.co"
 os.environ["SUPABASE_SECRET_KEY"] = "sb_secret_test_key_not_real"
 
-import pytest  # noqa: E402
-from cryptography.hazmat.primitives.asymmetric import ec  # noqa: E402
+import pytest
+from cryptography.hazmat.primitives.asymmetric import ec
 
-from app.main import app  # noqa: E402
-from tests.support import FakeJWKClient  # noqa: E402
+from app.main import app
+from tests.support import FakeJWKClient
 
 
 @pytest.fixture(autouse=True)

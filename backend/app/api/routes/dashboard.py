@@ -13,7 +13,11 @@ logger = logging.getLogger(__name__)
 router = APIRouter(tags=["dashboard"])
 
 
-@router.get("/dashboard/summary", response_model=DashboardSummary, response_model_exclude_none=True)
+@router.get(
+    "/dashboard/summary",
+    response_model=DashboardSummary,
+    response_model_exclude_none=True,
+)
 def dashboard_summary(
     current_user: CurrentUser = Depends(get_current_user),
     client: Client = Depends(get_db_admin),
@@ -21,7 +25,9 @@ def dashboard_summary(
     """Real numbers for the main page. Each block is included only if the role has that module."""
     modules = current_user.modules
     if not modules:
-        return DashboardSummary()  # a pending user gets nothing, and the database is not asked
+        return (
+            DashboardSummary()
+        )  # a pending user gets nothing, and the database is not asked
 
     try:
         data = repo.get_summary(client)

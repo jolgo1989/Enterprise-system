@@ -51,7 +51,9 @@ def _run(operation: Callable[[], object]):
 
 
 def _not_found() -> HTTPException:
-    return HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Product not found")
+    return HTTPException(
+        status_code=status.HTTP_404_NOT_FOUND, detail="Product not found"
+    )
 
 
 @router.get("", response_model=ProductPage)
@@ -75,7 +77,11 @@ def create_product(
     client: Client = Depends(get_db_admin),
 ) -> Product:
     # mode="json" turns the Decimal price into text, which PostgREST accepts as numeric.
-    row = _run(lambda: repo.create_product(client, body.model_dump(mode="json"), current_user.id))
+    row = _run(
+        lambda: repo.create_product(
+            client, body.model_dump(mode="json"), current_user.id
+        )
+    )
     return Product(**row)
 
 
@@ -112,7 +118,9 @@ def adjust_product_stock(
     client: Client = Depends(get_db_admin),
 ) -> Product:
     row = _run(
-        lambda: repo.adjust_stock(client, str(product_id), body.delta, body.reason, current_user.id)
+        lambda: repo.adjust_stock(
+            client, str(product_id), body.delta, body.reason, current_user.id
+        )
     )
     if row is None:
         raise _not_found()

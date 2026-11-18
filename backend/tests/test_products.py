@@ -13,7 +13,14 @@ UNKNOWN_ID = "99999999-9999-4999-8999-999999999999"
 NOW = "2026-10-28T10:00:00+00:00"
 
 
-def make_product(id=PRODUCT_ID, sku="CAM-001", name="Camiseta básica", price=25000.5, stock=10, **extra):
+def make_product(
+    id=PRODUCT_ID,
+    sku="CAM-001",
+    name="Camiseta básica",
+    price=25000.5,
+    stock=10,
+    **extra,
+):
     return {
         "id": id,
         "sku": sku,
@@ -46,6 +53,7 @@ def headers(private_key):
 
 # ---- permissions ----
 
+
 def test_permission_map():
     assert get_permissions_for_role("warehouse") == ["products:write"]
     assert get_permissions_for_role("seller") == ["orders:create"]
@@ -55,7 +63,13 @@ def test_permission_map():
 
 @pytest.mark.parametrize(
     ("role", "expected"),
-    [("pending", 403), ("seller", 200), ("warehouse", 200), ("manager", 200), ("admin", 200)],
+    [
+        ("pending", 403),
+        ("seller", 200),
+        ("warehouse", 200),
+        ("manager", 200),
+        ("admin", 200),
+    ],
 )
 def test_reading_products_follows_erp_access(private_key, role, expected):
     set_erp_database(role, [make_product()])
@@ -87,7 +101,9 @@ def test_seller_cannot_change_or_adjust_products(private_key):
     database = set_erp_database("seller", [make_product()])
 
     patch = client.patch(
-        f"/api/erp/products/{PRODUCT_ID}", json={"price": "1.00"}, headers=headers(private_key)
+        f"/api/erp/products/{PRODUCT_ID}",
+        json={"price": "1.00"},
+        headers=headers(private_key),
     )
     stock = client.post(
         f"/api/erp/products/{PRODUCT_ID}/stock",
@@ -105,10 +121,13 @@ def test_seller_cannot_change_or_adjust_products(private_key):
 def test_products_require_authentication(private_key, db):
     assert client.get("/api/erp/products").status_code == 401
     assert client.post("/api/erp/products", json={}).status_code == 401
-    assert client.post(f"/api/erp/products/{PRODUCT_ID}/stock", json={}).status_code == 401
+    assert (
+        client.post(f"/api/erp/products/{PRODUCT_ID}/stock", json={}).status_code == 401
+    )
 
 
 # ---- list ----
+
 
 def test_list_hides_inactive_products_by_default(private_key, db):
     body = client.get("/api/erp/products", headers=headers(private_key)).json()
@@ -119,14 +138,18 @@ def test_list_hides_inactive_products_by_default(private_key, db):
 
 def test_list_can_include_inactive_products(private_key, db):
     body = client.get(
-        "/api/erp/products", params={"include_inactive": "true"}, headers=headers(private_key)
+        "/api/erp/products",
+        params={"include_inactive": "true"},
+        headers=headers(private_key),
     ).json()
 
     assert body["total"] == 2
 
 
 def test_price_is_returned_as_text_with_two_decimals(private_key, db):
-    item = client.get("/api/erp/products", headers=headers(private_key)).json()["items"][0]
+    item = client.get("/api/erp/products", headers=headers(private_key)).json()[
+        "items"
+    ][0]
 
     assert item["price"] == "25000.50"
     assert item["stock"] == 10
@@ -134,7 +157,9 @@ def test_price_is_returned_as_text_with_two_decimals(private_key, db):
 
 def test_search_by_name_and_sku(private_key, db):
     for term, expected in [("camis", 1), ("cam-0", 1), ("gorra", 0), ("zzz", 0)]:
-        response = client.get("/api/erp/products", params={"search": term}, headers=headers(private_key))
+        response = client.get(
+            "/api/erp/products", params={"search": term}, headers=headers(private_key)
+        )
         assert response.json()["total"] == expected, term
 
 
@@ -150,10 +175,16 @@ def test_search_special_characters_cannot_break_the_filter(private_key, db):
 
 @pytest.mark.parametrize("params", [{"limit": 0}, {"limit": 101}, {"offset": -1}])
 def test_list_rejects_invalid_parameters(private_key, db, params):
-    assert client.get("/api/erp/products", params=params, headers=headers(private_key)).status_code == 422
+    assert (
+        client.get(
+            "/api/erp/products", params=params, headers=headers(private_key)
+        ).status_code
+        == 422
+    )
 
 
 # ---- create ----
+
 
 def test_create_product(private_key, db):
     response = client.post(
@@ -196,7 +227,9 @@ def test_create_product(private_key, db):
     ],
 )
 def test_create_rejects_invalid_data(private_key, db, payload):
-    response = client.post("/api/erp/products", json=payload, headers=headers(private_key))
+    response = client.post(
+        "/api/erp/products", json=payload, headers=headers(private_key)
+    )
 
     assert response.status_code == 422
     assert len(db.tables["products"]) == 2
@@ -215,22 +248,34 @@ def test_create_duplicate_sku_returns_409(private_key, db):
 
 # ---- read one ----
 
+
 def test_get_product(private_key, db):
-    response = client.get(f"/api/erp/products/{PRODUCT_ID}", headers=headers(private_key))
+    response = client.get(
+        f"/api/erp/products/{PRODUCT_ID}", headers=headers(private_key)
+    )
 
     assert response.status_code == 200
     assert response.json()["name"] == "Camiseta básica"
 
 
 def test_get_unknown_product_returns_404(private_key, db):
-    assert client.get(f"/api/erp/products/{UNKNOWN_ID}", headers=headers(private_key)).status_code == 404
+    assert (
+        client.get(
+            f"/api/erp/products/{UNKNOWN_ID}", headers=headers(private_key)
+        ).status_code
+        == 404
+    )
 
 
 def test_product_id_must_be_a_uuid(private_key, db):
-    assert client.get("/api/erp/products/nope", headers=headers(private_key)).status_code == 422
+    assert (
+        client.get("/api/erp/products/nope", headers=headers(private_key)).status_code
+        == 422
+    )
 
 
 # ---- update ----
+
 
 def test_update_changes_only_sent_fields(private_key, db):
     response = client.patch(
@@ -260,7 +305,9 @@ def test_update_changes_only_sent_fields(private_key, db):
     ],
 )
 def test_update_rejects_invalid_data(private_key, db, payload):
-    response = client.patch(f"/api/erp/products/{PRODUCT_ID}", json=payload, headers=headers(private_key))
+    response = client.patch(
+        f"/api/erp/products/{PRODUCT_ID}", json=payload, headers=headers(private_key)
+    )
 
     assert response.status_code == 422
     assert db.tables["products"][0]["stock"] == 10
@@ -268,7 +315,9 @@ def test_update_rejects_invalid_data(private_key, db, payload):
 
 def test_update_to_an_existing_sku_returns_409(private_key, db):
     response = client.patch(
-        f"/api/erp/products/{PRODUCT_ID}", json={"sku": "gor-002"}, headers=headers(private_key)
+        f"/api/erp/products/{PRODUCT_ID}",
+        json={"sku": "gor-002"},
+        headers=headers(private_key),
     )
 
     assert response.status_code == 409
@@ -276,13 +325,16 @@ def test_update_to_an_existing_sku_returns_409(private_key, db):
 
 def test_update_unknown_product_returns_404(private_key, db):
     response = client.patch(
-        f"/api/erp/products/{UNKNOWN_ID}", json={"name": "Nuevo nombre"}, headers=headers(private_key)
+        f"/api/erp/products/{UNKNOWN_ID}",
+        json={"name": "Nuevo nombre"},
+        headers=headers(private_key),
     )
 
     assert response.status_code == 404
 
 
 # ---- stock adjustments ----
+
 
 def test_adjust_stock_adds_and_records_the_movement(private_key, db):
     response = client.post(
@@ -294,7 +346,12 @@ def test_adjust_stock_adds_and_records_the_movement(private_key, db):
     assert response.status_code == 200
     assert response.json()["stock"] == 15
     assert db.tables["stock_movements"] == [
-        {"product_id": PRODUCT_ID, "delta": 5, "reason": "restock", "created_by": USER_ID}
+        {
+            "product_id": PRODUCT_ID,
+            "delta": 5,
+            "reason": "restock",
+            "created_by": USER_ID,
+        }
     ]
 
 
@@ -338,7 +395,9 @@ def test_stock_cannot_go_negative(private_key, db):
 )
 def test_adjust_stock_rejects_invalid_data(private_key, db, payload):
     response = client.post(
-        f"/api/erp/products/{PRODUCT_ID}/stock", json=payload, headers=headers(private_key)
+        f"/api/erp/products/{PRODUCT_ID}/stock",
+        json=payload,
+        headers=headers(private_key),
     )
 
     assert response.status_code == 422
@@ -356,6 +415,7 @@ def test_adjust_stock_of_unknown_product_returns_404(private_key, db):
 
 
 # ---- failures ----
+
 
 def test_database_failure_returns_generic_503(private_key, db):
     original_table = db.table

@@ -29,7 +29,9 @@ CASES = [
 def test_module_access_by_role(private_key, role, module, expected):
     set_profile(role)
 
-    response = client.get(f"/api/{module}/status", headers=auth_header(make_token(private_key)))
+    response = client.get(
+        f"/api/{module}/status", headers=auth_header(make_token(private_key))
+    )
 
     assert response.status_code == expected
 
@@ -44,7 +46,9 @@ def test_modules_require_authentication(private_key, module):
 def test_allowed_module_returns_its_status(private_key):
     set_profile("seller")
 
-    response = client.get("/api/crm/status", headers=auth_header(make_token(private_key)))
+    response = client.get(
+        "/api/crm/status", headers=auth_header(make_token(private_key))
+    )
 
     assert response.json() == {"module": "crm", "status": "available"}
 
@@ -52,7 +56,9 @@ def test_allowed_module_returns_its_status(private_key):
 def test_forbidden_module_does_not_leak_data(private_key):
     set_profile("warehouse")
 
-    response = client.get("/api/bi/status", headers=auth_header(make_token(private_key)))
+    response = client.get(
+        "/api/bi/status", headers=auth_header(make_token(private_key))
+    )
 
     assert response.status_code == 403
     assert response.json() == {"detail": "You do not have access to this module"}

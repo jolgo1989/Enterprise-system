@@ -6,7 +6,9 @@ from uuid import UUID
 from pydantic import BaseModel, PlainSerializer
 
 # Money is sent as text with two decimals ("68001.00") so JavaScript never rounds it as a float.
-Money = Annotated[Decimal, PlainSerializer(lambda value: f"{value:.2f}", return_type=str)]
+Money = Annotated[
+    Decimal, PlainSerializer(lambda value: f"{value:.2f}", return_type=str)
+]
 
 
 class Period(BaseModel):

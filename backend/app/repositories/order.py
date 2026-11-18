@@ -20,11 +20,23 @@ class OrderRuleError(Exception):
 
 
 class UnknownCustomerError(OrderRuleError): ...
+
+
 class UnknownProductError(OrderRuleError): ...
+
+
 class ProductUnavailableError(OrderRuleError): ...
+
+
 class NotEnoughStockError(OrderRuleError): ...
+
+
 class InvalidOrderError(OrderRuleError): ...
+
+
 class OrderNotFoundError(OrderRuleError): ...
+
+
 class OrderAlreadyCancelledError(OrderRuleError): ...
 
 
@@ -60,13 +72,23 @@ def list_orders(
     if status:
         query = query.eq("status", status)
 
-    response = query.order("created_at", desc=True).range(offset, offset + limit - 1).execute()
-    rows = [{**row, "customer_name": row["customer"]["full_name"]} for row in response.data]
+    response = (
+        query.order("created_at", desc=True).range(offset, offset + limit - 1).execute()
+    )
+    rows = [
+        {**row, "customer_name": row["customer"]["full_name"]} for row in response.data
+    ]
     return rows, response.count if response.count is not None else len(rows)
 
 
 def get_order(client: Client, order_id: str) -> dict[str, Any] | None:
-    response = client.table("orders").select(DETAIL_COLUMNS).eq("id", order_id).limit(1).execute()
+    response = (
+        client.table("orders")
+        .select(DETAIL_COLUMNS)
+        .eq("id", order_id)
+        .limit(1)
+        .execute()
+    )
     if not response.data:
         return None
     row = response.data[0]
@@ -85,7 +107,12 @@ def create_order(
     try:
         response = client.rpc(
             "create_order",
-            {"p_customer_id": customer_id, "p_user_id": user_id, "p_notes": notes, "p_items": items},
+            {
+                "p_customer_id": customer_id,
+                "p_user_id": user_id,
+                "p_notes": notes,
+                "p_items": items,
+            },
         ).execute()
     except APIError as error:
         _translate(error)

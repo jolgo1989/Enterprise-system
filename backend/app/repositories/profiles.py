@@ -18,7 +18,12 @@ def get_profile_by_id(client: Client, user_id: str) -> dict[str, Any] | None:
 
 def list_profiles(client: Client) -> list[dict]:
     """Return every profile (id, full_name, role), ordered by name."""
-    response = client.table("profiles").select("id, full_name, role").order("full_name").execute()
+    response = (
+        client.table("profiles")
+        .select("id, full_name, role")
+        .order("full_name")
+        .execute()
+    )
     return response.data
 
 
@@ -30,5 +35,7 @@ def get_emails_by_user_id(client: Client) -> dict[str, str | None]:
 
 def update_profile_role(client: Client, user_id: str, role: str) -> dict | None:
     """Set a user's role. Returns the updated profile, or None if the user does not exist."""
-    response = client.table("profiles").update({"role": role}).eq("id", user_id).execute()
+    response = (
+        client.table("profiles").update({"role": role}).eq("id", user_id).execute()
+    )
     return response.data[0] if response.data else None

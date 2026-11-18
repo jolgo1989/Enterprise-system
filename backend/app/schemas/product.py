@@ -31,8 +31,12 @@ def _normalize_sku(value: Any) -> Any:
     return value.strip().upper() if isinstance(value, str) else value
 
 
-Sku = Annotated[str, BeforeValidator(_normalize_sku), StringConstraints(pattern=SKU_PATTERN)]
-Name = Annotated[str, StringConstraints(strip_whitespace=True, min_length=2, max_length=120)]
+Sku = Annotated[
+    str, BeforeValidator(_normalize_sku), StringConstraints(pattern=SKU_PATTERN)
+]
+Name = Annotated[
+    str, StringConstraints(strip_whitespace=True, min_length=2, max_length=120)
+]
 Description = Annotated[str | None, BeforeValidator(_empty_to_none)]
 # Money is a Decimal, never a float: floats cannot represent 0.10 exactly.
 Price = Annotated[Decimal, Field(ge=0, max_digits=12, decimal_places=2)]

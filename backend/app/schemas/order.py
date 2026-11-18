@@ -55,7 +55,9 @@ class OrderCreate(BaseModel):
 
     @field_validator("items")
     @classmethod
-    def products_must_be_unique(cls, items: list[OrderItemCreate]) -> list[OrderItemCreate]:
+    def products_must_be_unique(
+        cls, items: list[OrderItemCreate]
+    ) -> list[OrderItemCreate]:
         ids = [item.product_id for item in items]
         if len(ids) != len(set(ids)):
             raise ValueError("each product can appear only once; add up the quantities")

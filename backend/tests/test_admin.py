@@ -36,13 +36,24 @@ def headers(private_key):
 
 # ---- GET /api/admin/users ----
 
+
 def test_admin_can_list_users_with_emails(private_key, admin_db):
     response = client.get("/api/admin/users", headers=headers(private_key))
 
     assert response.status_code == 200
     assert response.json() == [
-        {"id": USER_ID, "email": "ana@example.com", "full_name": "Ana Pérez", "role": "admin"},
-        {"id": OTHER_ID, "email": "luis@example.com", "full_name": "Luis Gómez", "role": "pending"},
+        {
+            "id": USER_ID,
+            "email": "ana@example.com",
+            "full_name": "Ana Pérez",
+            "role": "admin",
+        },
+        {
+            "id": OTHER_ID,
+            "email": "luis@example.com",
+            "full_name": "Luis Gómez",
+            "role": "pending",
+        },
     ]
 
 
@@ -78,6 +89,7 @@ def test_listing_returns_503_when_database_fails(private_key):
 
 
 # ---- PATCH /api/admin/users/{id}/role ----
+
 
 def test_admin_can_change_another_users_role(private_key, admin_db):
     response = client.patch(
@@ -122,7 +134,9 @@ def test_non_admin_cannot_change_roles(private_key, role):
 
 
 def test_changing_role_requires_authentication(private_key, admin_db):
-    response = client.patch(f"/api/admin/users/{OTHER_ID}/role", json={"role": "seller"})
+    response = client.patch(
+        f"/api/admin/users/{OTHER_ID}/role", json={"role": "seller"}
+    )
 
     assert response.status_code == 401
 

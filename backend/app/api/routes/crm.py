@@ -37,7 +37,6 @@ def _run(operation: Callable[[], object]):
             detail="Customer has orders and cannot be deleted",
         ) from None
 
-
     except Exception as error:
         logger.error("Customer operation failed: %s: %s", type(error).__name__, error)
         raise HTTPException(
@@ -47,7 +46,9 @@ def _run(operation: Callable[[], object]):
 
 
 def _not_found() -> HTTPException:
-    return HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Customer not found")
+    return HTTPException(
+        status_code=status.HTTP_404_NOT_FOUND, detail="Customer not found"
+    )
 
 
 @router.get("", response_model=CustomerPage)
@@ -93,7 +94,9 @@ def update_customer(
 
 
 @router.delete("/{customer_id}", status_code=status.HTTP_204_NO_CONTENT)
-def delete_customer(customer_id: UUID, client: Client = Depends(get_db_admin)) -> Response:
+def delete_customer(
+    customer_id: UUID, client: Client = Depends(get_db_admin)
+) -> Response:
     deleted = _run(lambda: repo.delete_customer(client, str(customer_id)))
     if not deleted:
         raise _not_found()

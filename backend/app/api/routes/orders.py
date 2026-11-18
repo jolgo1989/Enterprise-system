@@ -23,7 +23,9 @@ router = APIRouter(
 
 def _conflict(message: str, error: repo.OrderRuleError) -> HTTPException:
     suffix = f": {error.detail}" if error.detail else ""
-    return HTTPException(status_code=status.HTTP_409_CONFLICT, detail=f"{message}{suffix}")
+    return HTTPException(
+        status_code=status.HTTP_409_CONFLICT, detail=f"{message}{suffix}"
+    )
 
 
 def _run(operation: Callable[[], object]):
@@ -41,7 +43,9 @@ def _run(operation: Callable[[], object]):
     except repo.NotEnoughStockError as error:
         raise _conflict("Not enough stock", error) from error
     except repo.OrderAlreadyCancelledError as error:
-        raise HTTPException(status_code=409, detail="Order is already cancelled") from error
+        raise HTTPException(
+            status_code=409, detail="Order is already cancelled"
+        ) from error
     except repo.OrderNotFoundError as error:
         raise HTTPException(status_code=404, detail="Order not found") from error
     except HTTPException:
@@ -57,8 +61,11 @@ def _run(operation: Callable[[], object]):
 def _load_detail(client: Client, order_id: str) -> OrderDetail:
     row = _run(lambda: repo.get_order(client, order_id))
     if row is None:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Order not found")
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND, detail="Order not found"
+        )
     return OrderDetail(**row)
+
 
 @router.get("", response_model=OrderPage)
 def list_orders(
@@ -69,8 +76,11 @@ def list_orders(
     client: Client = Depends(get_db_admin),
 ) -> OrderPage:
     customer = str(customer_id) if customer_id else None
-    rows, total = _run(lambda: repo.list_orders(client, order_status, customer, limit, offset))
+    rows, total = _run(
+        lambda: repo.list_orders(client, order_status, customer, limit, offset)
+    )
     return OrderPage(items=rows, total=total)
+
 
 @router.get("/{order_id}", response_model=OrderDetail)
 def get_order(order_id: UUID, client: Client = Depends(get_db_admin)) -> OrderDetail:
@@ -84,10 +94,13 @@ def create_order(
     client: Client = Depends(get_db_admin),
 ) -> OrderDetail:
     items = [
-        {"product_id": str(item.product_id), "quantity": item.quantity} for item in body.items
+        {"product_id": str(item.product_id), "quantity": item.quantity}
+        for item in body.items
     ]
     order_id = _run(
-        lambda: repo.create_order(client, str(body.customer_id), current_user.id, body.notes, items)
+        lambda: repo.create_order(
+            client, str(body.customer_id), current_user.id, body.notes, items
+        )
     )
     return _load_detail(client, order_id)
 

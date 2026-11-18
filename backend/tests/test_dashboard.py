@@ -65,7 +65,11 @@ def test_manager_sees_every_number(private_key):
     body = client.get("/api/dashboard/summary", headers=headers(private_key)).json()
 
     assert body["crm"] == {"customers": 12}
-    assert body["erp"] == {"active_products": 30, "low_stock_products": 4, "orders_today": 3}
+    assert body["erp"] == {
+        "active_products": 30,
+        "low_stock_products": 4,
+        "orders_today": 3,
+    }
     assert body["bi"] == {"revenue_today": "150000.50", "revenue_week": "980000.00"}
 
 
@@ -74,7 +78,9 @@ def test_the_database_is_asked_once_in_the_store_time_zone(private_key):
 
     client.get("/api/dashboard/summary", headers=headers(private_key))
 
-    assert database.tables["rpc_calls"] == [("dashboard_summary", {"p_timezone": "America/Bogota"})]
+    assert database.tables["rpc_calls"] == [
+        ("dashboard_summary", {"p_timezone": "America/Bogota"})
+    ]
 
 
 def test_summary_requires_authentication():
@@ -87,7 +93,10 @@ def test_summary_is_read_only(private_key):
     set_dashboard_database("manager", SUMMARY)
 
     for method in (client.post, client.put, client.patch, client.delete):
-        assert method("/api/dashboard/summary", headers=headers(private_key)).status_code == 405
+        assert (
+            method("/api/dashboard/summary", headers=headers(private_key)).status_code
+            == 405
+        )
 
 
 def test_database_failure_returns_generic_503(private_key):

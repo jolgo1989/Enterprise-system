@@ -50,6 +50,8 @@ def verify_access_token(token: str) -> dict[str, Any]:
             options={"require": ["exp", "sub", "aud", "iss"]},
         )
     except jwt.PyJWKClientConnectionError as error:
-        raise AuthServiceUnavailableError("Could not download the signing keys") from error
+        raise AuthServiceUnavailableError(
+            "Could not download the signing keys"
+        ) from error
     except jwt.PyJWTError as error:
         raise InvalidTokenError("Invalid or expired token") from error

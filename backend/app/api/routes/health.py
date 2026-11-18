@@ -22,7 +22,9 @@ def database_health_check(client: Client = Depends(get_db_admin)) -> dict[str, s
     try:
         client.table("profiles").select("id", count="exact").limit(1).execute()
     except Exception as error:
-        logger.error("Database health check failed: %s: %s", type(error).__name__, error)
+        logger.error(
+            "Database health check failed: %s: %s", type(error).__name__, error
+        )
         raise HTTPException(
             status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
             detail="Database connection failed",

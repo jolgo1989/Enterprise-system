@@ -1,4 +1,4 @@
-from app.schemas.user import Module, Permission, Role
+from app.schemas.user import Module, Permission
 
 # Which modules each role can use. This is the single place that defines it.
 ROLE_MODULES: dict[str, tuple[Module, ...]] = {

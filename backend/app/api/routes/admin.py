@@ -69,7 +69,9 @@ def change_user_role(
         raise _database_error(error) from error
 
     if updated is None:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="User not found")
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND, detail="User not found"
+        )
 
     return AdminUser(
         id=updated["id"],

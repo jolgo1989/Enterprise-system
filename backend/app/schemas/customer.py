@@ -24,7 +24,9 @@ def _empty_to_none(value: Any) -> Any:
     return value
 
 
-Name = Annotated[str, StringConstraints(strip_whitespace=True, min_length=2, max_length=120)]
+Name = Annotated[
+    str, StringConstraints(strip_whitespace=True, min_length=2, max_length=120)
+]
 Company = Annotated[str | None, BeforeValidator(_empty_to_none)]
 Notes = Annotated[str | None, BeforeValidator(_empty_to_none)]
 Phone = Annotated[str | None, BeforeValidator(_empty_to_none)]

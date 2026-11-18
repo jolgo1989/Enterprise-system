@@ -190,8 +190,6 @@ pyrightconfig.json
 
 # End of https://www.toptal.com/developers/gitignore/api/python,git
 
-cat >> .gitignore <<'EOF'
-
 # ---- Project additions ----
 
 # Environment variables: never commit secrets, but keep the example template
@@ -212,4 +210,3 @@ pnpm-debug.log*
 .DS_Store
 Thumbs.db
 desktop.ini
-EOF

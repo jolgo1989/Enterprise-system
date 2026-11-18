@@ -1,69 +1,100 @@
-# Security checklist
+# Lista de seguridad
 
-Run it before every deployment. Every item has a way to verify it.
+Ejecútala antes de cada despliegue. Cada punto tiene una forma de verificarlo.
 
-## Secrets
+## Secretos
 
-| Check | How |
-|---|---|
-| `.env` is ignored by Git | `git check-ignore -v backend/.env` prints a rule |
-| No `.env` was ever committed | `git log --all --oneline -- '*.env' | head` prints nothing |
-| No secret key in the frontend | `grep -rniE "sb_secret|service_role|secret_key" frontend/` prints nothing |
-| Secrets are not in the Docker image | `.dockerignore` lists `.env`; `docker run --rm enterprise-api ls -a /app` shows no `.env` |
+**1. `.env` está ignorado por Git.** Debe imprimir una regla:
 
-If a secret was committed: rotate it first (see the deployment guide), then clean the history.
+```bash
+git check-ignore -v backend/.env
+```
+
+**2. Ningún `.env` fue subido al repositorio.** No debe imprimir nada:
+
+```bash
+git ls-files | grep -E "(^|/)\.env$"
+```
+
+**3. No hay clave secreta en el frontend.** No debe imprimir nada:
+
+```bash
+grep -rniE "sb_secret|service_role|secret_key" frontend/
+```
+
+!!! danger "Si una clave se filtró"
+    Primero **rótala** (crea una nueva en Supabase, actualiza el servicio y revoca la vieja).
+    Después limpia el historial de Git.
 
 ## Frontend
 
-| Check | How |
-|---|---|
-| No unsafe DOM APIs | `grep -rnE "innerHTML|outerHTML|insertAdjacentHTML|document\.write|eval\(" frontend/assets frontend/pages` prints nothing (comments aside) |
-| Pages work only for the right roles | Section "Acceptance test" below |
-| CDN scripts pinned to exact versions | `grep -rn "cdn.jsdelivr" frontend/pages frontend/index.html` shows `@x.y.z` everywhere |
+**1. Sin APIs inseguras del DOM.** Solo pueden aparecer comentarios:
+
+```bash
+grep -rnE "innerHTML|outerHTML|insertAdjacentHTML|document\.write|eval\(" frontend/assets frontend/pages
+```
+
+**2. Librerías del CDN con versión exacta.** Todas deben mostrar `@x.y.z`:
+
+```bash
+grep -rn "cdn.jsdelivr" frontend/
+```
+
+??? note "Opcional: integridad de los scripts externos (SRI)"
+    Con `integrity`, el navegador bloquea un script si alguien lo alterara. Calcula el hash tú mismo:
+
+    ```bash
+    curl -s "https://cdn.jsdelivr.net/npm/motion@12.43.0/dist/motion.js" \
+      | openssl dgst -sha384 -binary | openssl base64 -A
+    ```
+
+    Añade `integrity="sha384-<resultado>"` y `crossorigin="anonymous"` a la etiqueta `<script>`.
+    Si el hash es incorrecto, el navegador bloquea el script y la aplicación deja de funcionar.
 
 ## Backend
 
-| Check | How |
+| Revisión | Cómo |
 |---|---|
-| Every route needs a token | `uv run pytest tests/test_hardening.py` |
-| Production refuses unsafe settings | same file, tests `unsafe_production_settings` |
-| Docs hidden in production | `curl -i https://<api>/docs` returns 404 |
-| CORS limited | `curl -i https://<api>/api/health -H "Origin: https://evil.example"` has no `access-control-allow-origin` |
-| No known vulnerable dependencies | `cd backend && uv export --no-dev --no-hashes --frozen \| grep -v '^-e' > /tmp/req.txt && uvx pip-audit -r /tmp/req.txt --no-deps --disable-pip` |
-| Errors do not leak details | tests `generic_503` in each test file |
+| Toda ruta exige token | `uv run pytest tests/test_hardening.py` |
+| Producción rechaza ajustes inseguros | Mismas pruebas, grupo `unsafe_production_settings` |
+| Documentación oculta en producción | `curl -i https://<api>/docs` devuelve 404 |
+| CORS limitado | `curl -i https://<api>/api/health -H "Origin: https://evil.example"` no trae `access-control-allow-origin` |
+| Dependencias sin vulnerabilidades conocidas | Ejecutar `pip-audit` sobre las dependencias de producción |
 
-## Database
+## Base de datos
 
-| Check | How |
+| Revisión | Cómo |
 |---|---|
-| RLS on, no extra privileges, no exposed functions | run `sql_tests/security_audit.sql`: `0 problema(s)` |
-| Business rules hold | run `orders_rollback_test.sql` (17 checks) and `integration_flow_test.sql` (24 checks) |
-| The publishable key cannot reach business data | the two `curl` calls below |
+| RLS activo, sin permisos de más, sin funciones expuestas | Ejecuta `sql_tests/security_audit.sql`: debe decir `0 problema(s)` |
+| Las reglas de negocio se cumplen | `orders_rollback_test.sql` (17) e `integration_flow_test.sql` (24) |
+| La clave publicable no alcanza datos de negocio | Las dos llamadas `curl` de abajo deben fallar |
 
 ```bash
-# must fail with 401/403 "permission denied"
+# Ambas deben fallar con 401/403 "permission denied"
 curl -i "https://<ref>.supabase.co/rest/v1/orders?select=*" \
-  -H "apikey: <publishable key>" -H "Authorization: Bearer <a user access token>"
+  -H "apikey: <clave publicable>" -H "Authorization: Bearer <token de un usuario>"
+
 curl -i -X POST "https://<ref>.supabase.co/rest/v1/rpc/create_order" \
-  -H "apikey: <publishable key>" -H "Authorization: Bearer <a user access token>" \
+  -H "apikey: <clave publicable>" -H "Authorization: Bearer <token de un usuario>" \
   -H "Content-Type: application/json" \
   -d '{"p_customer_id":"<id>","p_user_id":"<id>","p_notes":null,"p_items":[]}'
 ```
 
-## Acceptance test by role
+## Prueba de aceptación por rol
 
-Create one user per role (change roles from the Users page) and check:
+Es la comprobación final. Crea un usuario por rol (cámbialos desde la página **Users**) y
+verifica cada fila. Usa una ventana de incógnito por usuario para no cerrar sesión cada vez.
 
-| Role | Must be able to | Must NOT be able to |
+| Rol | Debe poder | NO debe poder |
 |---|---|---|
-| `pending` | see the dashboard with the "an admin must assign a role" message | open any module (pages send it back to the dashboard); API calls return 403 |
-| `seller` | create customers; create orders; see the orders of a customer | cancel orders (no button; `curl` gives 403); edit products; see Indicators or Users; see sales numbers on the dashboard |
-| `warehouse` | view products and orders; create and edit products; adjust stock | create orders (no button; 403); see Customers, Indicators or Users |
-| `manager` | everything a seller can; edit products; cancel orders; see Indicators and sales on the dashboard | see Users; change roles |
-| `admin` | everything a manager can; change roles | n/a |
+| `pending` | Ver el dashboard con el mensaje "un administrador debe asignarte un rol" | Abrir ningún módulo (las páginas lo devuelven al dashboard); la API responde 403 |
+| `seller` | Crear clientes y pedidos; ver los pedidos de un cliente | Cancelar pedidos (sin botón; 403 por API), editar productos, ver Indicadores o Users, ver ventas en el dashboard |
+| `warehouse` | Ver productos y pedidos; crear y editar productos; ajustar stock | Crear pedidos (sin botón; 403), ver Clientes, Indicadores o Users |
+| `manager` | Todo lo del vendedor, además editar productos, cancelar pedidos, ver Indicadores y ventas en el dashboard | Ver Users, cambiar roles |
+| `admin` | Todo lo del gerente y cambiar roles | No aplica |
 
-## Known gaps (accepted for an educational project)
+## Pendientes aceptados (proyecto educativo)
 
-- No Content-Security-Policy.
-- No rate limiting of our own (Supabase Auth limits sign-in attempts).
-- No audit log of who changed what, apart from the stock movements ledger.
+- Sin política de seguridad de contenido (CSP).
+- Sin límite de peticiones propio (Supabase Auth limita los intentos de inicio de sesión).
+- Sin registro de auditoría de quién cambió qué, salvo el libro de movimientos de stock.

@@ -1,89 +1,92 @@
-# Deployment guide
+# Despliegue
 
-Three pieces go online: the **database** (Supabase), the **backend** (a container) and the
-**frontend** (static files). Menu names in hosting dashboards change often: follow the idea,
-not the exact click path.
+Tres piezas salen a internet: la **base de datos** (Supabase), el **backend** y el **frontend**.
 
-## 0. Before you start
+!!! info "Estado actual"
+    El despliegue está **preparado pero no realizado**. El proyecto incluye un `Dockerfile`
+    para el backend, pero todavía no se ha construido ni publicado. Los nombres de menús de
+    los servicios de hosting cambian con frecuencia: sigue la idea, no el recorrido exacto.
 
-- [ ] `cd backend && uv run pytest` passes
-- [ ] `docs/security-checklist.md` completed
-- [ ] `docker build -t enterprise-api backend` works on your computer
-- [ ] No `.env` in Git (`git ls-files | grep -E '(^|/)\.env$'` prints nothing)
+## 0. Antes de empezar
 
-## 1. Database (Supabase)
+- [ ] `uv run pytest` pasa en `backend/`
+- [ ] La [lista de seguridad](security-checklist.md) está completa
+- [ ] Ningún `.env` está en Git
 
-You may reuse your project or create a separate one for production (recommended for real data).
+## 1. Base de datos
 
-1. SQL Editor: run `backend/migrations/001` to `008` **in order**.
-2. Run `sql_tests/security_audit.sql`: the last row must say `0 problema(s) encontrado(s)`.
-3. Create your first admin (see README, "First admin").
-4. Collect: Project URL, publishable key (frontend), secret key (backend only).
+Puedes reutilizar tu proyecto o crear uno **separado para producción** (recomendado si habrá datos reales).
 
-## 2. Backend (container)
+1. Ejecuta las migraciones 001 a 008 en orden.
+2. Ejecuta `security_audit.sql`: debe terminar con `0 problema(s) encontrado(s)`.
+3. Crea tu primer administrador.
 
-Any host that runs a Docker image works. Build context and Dockerfile: the `backend/` folder.
+## 2. Backend
 
-Environment variables of the service (never in Git, never in the image):
+Variables de entorno del servicio (nunca en Git ni dentro de la imagen):
 
-| Variable | Value |
+| Variable | Valor |
 |---|---|
-| `ENVIRONMENT` | `production` (already the image default) |
-| `SUPABASE_URL` | `https://<project-ref>.supabase.co` |
-| `SUPABASE_SECRET_KEY` | the secret key |
-| `CORS_ORIGINS` | your frontend address, e.g. `https://app.example.com` |
+| `ENVIRONMENT` | `production` |
+| `SUPABASE_URL` | `https://<ref>.supabase.co` |
+| `SUPABASE_SECRET_KEY` | la clave secreta |
+| `CORS_ORIGINS` | la dirección del frontend, por ejemplo `https://app.ejemplo.com` |
 
-Health check path: `/api/health`. The service must listen on the `PORT` the host provides
-(the image already reads it). If the service refuses to start, its log says which setting is unsafe.
+- Ruta de comprobación de salud: `/api/health`.
+- El servicio debe escuchar en el puerto que el hosting le indique (variable `PORT`).
+- Si el servicio no arranca, su registro dice qué ajuste es inseguro.
 
-Free plans often put the service to sleep when idle: the first request afterwards is slow.
+```bash
+# Construcción local de la imagen (cuando uses Docker)
+cd ~/projects/enterprise-system/backend
+docker build -t enterprise-api .
+```
 
-## 3. Frontend (static host)
+!!! tip "Planes gratuitos"
+    Muchos duermen el servicio cuando no hay uso: la primera petición después tarda más.
 
-1. Publish the `frontend/` folder (no build step). Netlify and Cloudflare Pages also read `_headers`.
-2. In `frontend/assets/js/config.js` set the real address in `API_BASE_URL` (production branch).
-3. Redeploy. Open the site: the login page must load without console errors.
+## 3. Frontend
 
-## 4. Connect them
+1. Publica la carpeta `frontend/` (no hay paso de compilación). Algunos servicios leen el archivo `_headers`.
+2. Cambia la dirección real en `API_BASE_URL`, dentro de `frontend/assets/js/config.js`.
+3. Vuelve a publicar y abre el sitio.
 
-- **Backend:** `CORS_ORIGINS` = the exact frontend address (scheme and host, no trailing slash).
-- **Supabase, Authentication, URL configuration:** Site URL = the frontend address; add it to the
-  redirect URLs. Remove `localhost` entries you no longer need.
+## 4. Conectar las piezas
 
-## 5. Smoke test (10 minutes)
+- **Backend:** `CORS_ORIGINS` igual a la dirección del frontend (esquema y dominio, sin barra final).
+- **Supabase, Authentication, URL configuration:** pon la dirección del frontend como *Site URL* y quita las de `localhost` que ya no uses.
 
-1. `https://<api>/api/health` returns `{"status":"ok", ...}`; `https://<api>/docs` returns 404.
-2. Register a new user: the dashboard says an admin must assign a role.
-3. As admin, open Users and assign `manager`.
-4. As that manager: create a customer and a product with stock, create an order,
-   check the dashboard and Indicators, cancel the order, check stock came back.
-5. With the publishable key, `POST /rest/v1/rpc/create_order` must fail (see the checklist).
+## 5. Prueba de humo
 
-## 6. Optional: email confirmation with your own SMTP
+1. `https://<api>/api/health` responde bien y `https://<api>/docs` responde 404.
+2. Registra un usuario nuevo: el dashboard debe decir que falta un rol.
+3. Como administrador, asigna el rol `manager`.
+4. Como gerente: crea un cliente y un producto con stock, crea un pedido y revisa el dashboard; cancélalo y confirma que el stock volvió.
+5. Repite la prueba de [aceptación por rol](security-checklist.md#prueba-de-aceptacion-por-rol).
 
-Off by default: users enter right after registering. Before a public launch consider turning it on:
+## 6. Opcional: confirmación de correo con SMTP propio
 
-1. Supabase, Authentication, SMTP settings: configure a real mail provider (the built-in mail
-   sender is meant for tests and is heavily limited).
-2. Authentication, Providers, Email: enable "Confirm email".
-3. **Adapt the registration page.** With confirmation on, `signUp` returns a user but **no session**:
-   the page must say "Check your email to confirm your account" instead of going to the dashboard,
-   and login must handle "email not confirmed". Do this and test it before enabling the setting.
+Está **desactivada**: los usuarios entran al registrarse. Antes de un lanzamiento público conviene activarla:
 
-## 7. Updating
+1. Configura un proveedor de correo real en Supabase (el servicio de correo integrado es solo para pruebas y muy limitado).
+2. Activa "Confirm email" en el proveedor de correo.
+3. **Adapta la página de registro:** con la confirmación activa, `signUp` devuelve el usuario pero **sin sesión**, así que la página debe mostrar "Revisa tu correo" en vez de ir al dashboard, y el login debe manejar "correo no confirmado".
 
-- Backend: redeploy the image. If the change needs a migration, run it **before** deploying.
-- Frontend: redeploy the static files.
-- Migrations are never edited after being applied: a change is a new numbered file.
-- Rotating a leaked key: create a new secret key in Supabase, update the service variable,
-  redeploy, then revoke the old key.
+!!! warning
+    Haz el cambio en la página y pruébalo **antes** de activar la confirmación.
 
-## Troubleshooting
+## 7. Actualizar
 
-| Symptom | Likely cause |
+- **Backend:** vuelve a desplegar. Si el cambio necesita una migración, ejecútala **antes**.
+- **Frontend:** vuelve a publicar los archivos.
+- Las migraciones aplicadas nunca se editan: un cambio es un archivo nuevo.
+
+## Problemas frecuentes
+
+| Síntoma | Causa probable |
 |---|---|
-| Service restarts at once | Unsafe or missing production setting (read the log) |
-| Browser: CORS error | `CORS_ORIGINS` does not match the frontend address exactly |
-| 401 on every request | Frontend and backend use different Supabase projects |
-| 503 on orders, BI or dashboard | A migration was not run in this Supabase project |
-| Scripts blocked in the browser | A wrong `integrity` hash on a CDN script |
+| El servicio se reinicia de inmediato | Ajuste de producción inseguro o faltante (lee el registro) |
+| Error de CORS | `CORS_ORIGINS` no coincide exactamente con la dirección del frontend |
+| 401 en todas las peticiones | Frontend y backend usan proyectos de Supabase distintos |
+| 503 en pedidos, BI o dashboard | Falta una migración en ese proyecto de Supabase |
+| Scripts bloqueados en el navegador | Hash `integrity` incorrecto en un script del CDN |

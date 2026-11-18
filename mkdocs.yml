@@ -1,0 +1,60 @@
+site_name: Enterprise System
+site_description: Sistema empresarial educativo que integra ERP, CRM y BI
+docs_dir: docs
+site_dir: site
+
+validation:
+  links:
+    not_found: warn
+    anchors: warn
+
+theme:
+  name: material
+  language: es
+  palette:
+    - media: "(prefers-color-scheme: light)"
+      scheme: default
+      toggle:
+        icon: material/weather-night
+        name: Cambiar a modo oscuro
+    - media: "(prefers-color-scheme: dark)"
+      scheme: slate
+      toggle:
+        icon: material/weather-sunny
+        name: Cambiar a modo claro
+  features:
+    - navigation.top
+    - navigation.sections
+    - search.highlight
+    - content.code.copy
+
+markdown_extensions:
+  - admonition
+  - tables
+  - attr_list
+  - toc:
+      permalink: true
+  - pymdownx.details
+  - pymdownx.tabbed:
+      alternate_style: true
+  - pymdownx.superfences:
+      custom_fences:
+        - name: mermaid
+          class: mermaid
+          format: !!python/name:pymdownx.superfences.fence_code_format
+
+nav:
+  - Inicio: index.md
+  - Primeros pasos: getting-started.md
+  - Conceptos:
+      - Arquitectura: architecture.md
+      - Roles y permisos: roles.md
+      - Base de datos: database.md
+  - Referencia:
+      - API: api.md
+      - Frontend: frontend.md
+  - Calidad:
+      - Pruebas: testing.md
+      - Lista de seguridad: security-checklist.md
+  - Despliegue: deployment.md
+  - Historia y pendientes: roadmap.md
